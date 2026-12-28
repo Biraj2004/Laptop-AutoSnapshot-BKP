@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://biraj2004.github.io/Laptop-AutoSnapshot-BKP/sitemap.xml
