@@ -35,10 +35,11 @@ function Copy-SanitizedTextFile {
     param(
         [string]$SourcePath,
         [string]$DestPath,
-        [string]$ExtraSkipRegex = ''
+        [string]$ExtraSkipRegex = '',
+        [string]$ExcludeSectionsRegex = ''
     )
     if (-not (Test-Path -LiteralPath $SourcePath)) { return $false }
-    $lines = Get-RedactedLines -Path $SourcePath -SecretRegex $secretPattern -ExtraSkipRegex $ExtraSkipRegex
+    $lines = Get-RedactedLines -Path $SourcePath -SecretRegex $secretPattern -ExtraSkipRegex $ExtraSkipRegex -ExcludeSectionsRegex $ExcludeSectionsRegex
     Save-Utf8NoBomText -Path $DestPath -Content ($lines -join "`r`n")
     return $true
 }
@@ -82,48 +83,7 @@ foreach ($ed in $editors) {
     }
 }
 
-Write-Host "[Restorable 2/6] Exporting Windows Terminal, PowerShell, Starship, WSL & Git..."
-# Windows Terminal
-$wtCandidates = @(
-    "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json",
-    "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState\settings.json",
-    "$env:LOCALAPPDATA\Microsoft\Windows Terminal\settings.json"
-)
-foreach ($wt in $wtCandidates) {
-    if (Test-Path -LiteralPath $wt) {
-        $wtOut = Join-Path $destRoot "windows-terminal"
-        New-Item -ItemType Directory -Path $wtOut -Force | Out-Null
-        Copy-Item -LiteralPath $wt -Destination (Join-Path $wtOut "settings.json") -Force -ErrorAction SilentlyContinue
-        break
-    }
-}
-
-# PowerShell Profiles
-$ps5 = "$env:USERPROFILE\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1"
-$ps7 = "$env:USERPROFILE\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
-foreach ($item in @(
-    @{ Name = "ps5-profile.ps1"; Path = $ps5 },
-    @{ Name = "ps7-profile.ps1"; Path = $ps7 }
-)) {
-    if (Test-Path -LiteralPath $item.Path) {
-        $psOut = Join-Path $destRoot "powershell-profile"
-        New-Item -ItemType Directory -Path $psOut -Force | Out-Null
-        [void](Copy-SanitizedTextFile -SourcePath $item.Path -DestPath (Join-Path $psOut $item.Name))
-    }
-}
-
-# Starship & WSL
-if (Test-Path -LiteralPath "$env:USERPROFILE\.config\starship.toml") {
-    $stOut = Join-Path $destRoot "starship"
-    New-Item -ItemType Directory -Path $stOut -Force | Out-Null
-    Copy-Item -LiteralPath "$env:USERPROFILE\.config\starship.toml" -Destination (Join-Path $stOut "starship.toml") -Force
-}
-if (Test-Path -LiteralPath "$env:USERPROFILE\.wslconfig") {
-    $wslOut = Join-Path $destRoot "wsl"
-    New-Item -ItemType Directory -Path $wslOut -Force | Out-Null
-    Copy-Item -LiteralPath "$env:USERPROFILE\.wslconfig" -Destination (Join-Path $wslOut ".wslconfig") -Force
-}
-
+Write-Host "[Restorable 2/6] Exporting Sanitized Git Config..."
 # Git config (sanitized)
 if (Test-Path -LiteralPath "$env:USERPROFILE\.gitconfig") {
     $gitOut = Join-Path $destRoot "git"
@@ -166,18 +126,25 @@ foreach ($rt in $regTargets) {
 }
 Save-Utf8NoBomText -Path (Join-Path $tweaksOut "windows-tweaks.json") -Content ($tweakSpec | ConvertTo-Json -Depth 4)
 
-Write-Host "[Restorable 4/6] Exporting Sanitized App Configs (PowerToys, ShareX, OBS, qBit, RTSS)..."
+Write-Host "[Restorable 4/6] Exporting Rule-Based & Auto-Discovered App Configs (Secrets Redacted)..."
 $appOut = Join-Path $destRoot "app-configs"
+$handledAppDirs = New-Object System.Collections.Generic.List[string]
+foreach ($edDir in @("$env:APPDATA\Code", "$env:APPDATA\Code - Insiders", "$env:APPDATA\Cursor", "$env:APPDATA\Windsurf")) {
+    if (Test-Path -LiteralPath $edDir) { $handledAppDirs.Add($edDir) }
+}
 
-# PowerToys
-$ptRoot = "$env:LOCALAPPDATA\Microsoft\PowerToys"
-if (Test-Path -LiteralPath $ptRoot) {
-    $ptOut = Join-Path $appOut "PowerToys"
-    foreach ($rel in @("settings.json", "FancyZones\settings.json", "FancyZones\applied-layouts.json", "Keyboard Manager\settings.json", "Keyboard Manager\default.json")) {
-        $src = Join-Path $ptRoot $rel
-        if (Test-Path -LiteralPath $src) {
-            [void](Copy-SanitizedTextFile -SourcePath $src -DestPath (Join-Path $ptOut $rel))
-        }
+$catalogRules = Get-AppConfigCatalog -Config $config
+foreach ($rule in $catalogRules) {
+    $resolved = Resolve-AppRuleFiles -Rule $rule -Config $config
+    foreach ($mr in $resolved.MatchedRoots) { $handledAppDirs.Add($mr) }
+    if ($resolved.Files.Count -eq 0) { continue }
+
+    $targetBase = if ($rule.RestorableDir) { Join-Path $destRoot $rule.RestorableDir } else { Join-Path $appOut ($rule.Name -replace '[^A-Za-z0-9_-]+', '-') }
+    $extraSkip = if ($rule.ExcludeLineRegex) { $rule.ExcludeLineRegex } else { '' }
+    $exclSec = if ($rule.ExcludeSectionsRegex) { $rule.ExcludeSectionsRegex } else { '' }
+    foreach ($fItem in $resolved.Files) {
+        $dstPath = Join-Path $targetBase $fItem.RelPath
+        [void](Copy-SanitizedTextFile -SourcePath $fItem.FullPath -DestPath $dstPath -ExtraSkipRegex $extraSkip -ExcludeSectionsRegex $exclSec)
     }
 }
 
@@ -187,11 +154,15 @@ $sxOut = Join-Path $appOut "ShareX"
 New-Item -ItemType Directory -Path $sxOut -Force | Out-Null
 $sxExported = $false
 if (Test-Path -LiteralPath $sxDir) {
+    $handledAppDirs.Add($sxDir)
     $pp = Join-Path $sxDir "PersonalPath.cfg"
     $actualSx = $sxDir
     if (Test-Path -LiteralPath $pp) {
         $expanded = [Environment]::ExpandEnvironmentVariables((Get-Content -LiteralPath $pp -Raw -ErrorAction SilentlyContinue).Trim())
-        if (Test-Path -LiteralPath $expanded) { $actualSx = $expanded }
+        if (Test-Path -LiteralPath $expanded) {
+            $actualSx = $expanded
+            $handledAppDirs.Add($actualSx)
+        }
     }
     foreach ($sf in @("ApplicationConfig.json", "HotkeysConfig.json")) {
         $src = Join-Path $actualSx $sf
@@ -213,37 +184,18 @@ If you use a portable ShareX build or custom PersonalPath.cfg folder:
   3. Drop the .sxb file here before creating your encrypted archive.
 "@
 
-# OBS Studio (excluding service.json)
-$obsRoot = "$env:APPDATA\obs-studio\basic\profiles"
-if (Test-Path -LiteralPath $obsRoot) {
-    Get-ChildItem -LiteralPath $obsRoot -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-        $profName = $_.Name
-        foreach ($of in @("basic.ini", "streamEncoder.json")) {
-            $src = Join-Path $_.FullName $of
-            if (Test-Path -LiteralPath $src) {
-                [void](Copy-SanitizedTextFile -SourcePath $src -DestPath (Join-Path (Join-Path (Join-Path $appOut "OBS-Profiles") $profName) $of))
-            }
+# Auto-discovered apps (Layer 3: any other apps under AppData / .config / extraConfigDirs)
+$autoDiscovered = Get-DynamicDiscoveredAppConfigs -Config $config -AlreadyHandledDirs $handledAppDirs
+if ($autoDiscovered.Count -gt 0) {
+    $autoOut = Join-Path $appOut "_auto-discovered"
+    foreach ($app in $autoDiscovered) {
+        $safeApp = ($app.AppName -replace '[^A-Za-z0-9._-]+', '-').Trim('-')
+        if (-not $safeApp) { $safeApp = "app" }
+        foreach ($fItem in $app.Files) {
+            $dstPath = Join-Path (Join-Path $autoOut $safeApp) $fItem.RelPath
+            [void](Copy-SanitizedTextFile -SourcePath $fItem.FullPath -DestPath $dstPath)
         }
     }
-}
-
-# qBittorrent (sanitized)
-$qbDir = "$env:APPDATA\qBittorrent"
-if (Test-Path -LiteralPath $qbDir) {
-    foreach ($qf in @("qBittorrent.ini", "categories.json")) {
-        $src = Join-Path $qbDir $qf
-        if (Test-Path -LiteralPath $src) {
-            [void](Copy-SanitizedTextFile -SourcePath $src -DestPath (Join-Path (Join-Path $appOut "qBittorrent") $qf) -ExtraSkipRegex '(?i)(Password|Auth|Cookie|RSS|WebUI\\Username|WebUI\\Password|Proxy\\Username|Proxy\\Password|Session)')
-        }
-    }
-}
-
-# RTSS Profiles
-$rtssDir = "${env:ProgramFiles(x86)}\RivaTuner Statistics Server\Profiles"
-if ($rtssDir -and (Test-Path -LiteralPath $rtssDir)) {
-    $rtssOut = Join-Path $appOut "RTSS-Profiles"
-    New-Item -ItemType Directory -Path $rtssOut -Force | Out-Null
-    Copy-Item -Path (Join-Path $rtssDir "*") -Destination $rtssOut -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host "[Restorable 5/6] Preparing Browser Bookmarks Folder..."

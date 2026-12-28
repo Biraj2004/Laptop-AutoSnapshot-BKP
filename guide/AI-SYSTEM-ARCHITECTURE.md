@@ -1,4 +1,4 @@
-# AI System Architecture & Execution Spec (`Laptop-AutoSnapshot-BKP` v1.1.0)
+# AI System Architecture & Execution Spec (`Laptop-AutoSnapshot-BKP` v1.2.0)
 
 > **Purpose:** Gives any AI assistant (or developer) the exact rules, pipeline, and edge-case behaviors of `Laptop-AutoSnapshot-BKP`, ensuring consistent, zero-secret, local-only results on any Windows 10/11 device.
 

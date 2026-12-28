@@ -438,18 +438,22 @@ foreach ($proto in @("http", "https")) {
 
 [void]$sb5.Append((Write-SectionHeader "BROWSER EXTENSIONS (READ FROM MANIFESTS - NO HISTORY/COOKIES/PASSWORDS)"))
 $browserRoots = @(
-    @{ Name = "Brave"; Path = "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data"; SingleProfile = $false },
-    @{ Name = "Chrome"; Path = "$env:LOCALAPPDATA\Google\Chrome\User Data"; SingleProfile = $false },
-    @{ Name = "Edge"; Path = "$env:LOCALAPPDATA\Microsoft\Edge\User Data"; SingleProfile = $false },
-    @{ Name = "Vivaldi"; Path = "$env:LOCALAPPDATA\Vivaldi\User Data"; SingleProfile = $false },
-    @{ Name = "Opera"; Path = "$env:APPDATA\Opera Software\Opera Stable"; SingleProfile = $true },
-    @{ Name = "Opera GX"; Path = "$env:APPDATA\Opera Software\Opera GX Stable"; SingleProfile = $true },
-    @{ Name = "Firefox"; Path = "$env:APPDATA\Mozilla\Firefox"; SingleProfile = $false }
+    @{ Name = "Brave"; Path = "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data"; Engine = "Chromium"; SingleProfile = $false },
+    @{ Name = "Chrome"; Path = "$env:LOCALAPPDATA\Google\Chrome\User Data"; Engine = "Chromium"; SingleProfile = $false },
+    @{ Name = "Chrome Beta"; Path = "$env:LOCALAPPDATA\Google\Chrome Beta\User Data"; Engine = "Chromium"; SingleProfile = $false },
+    @{ Name = "Edge"; Path = "$env:LOCALAPPDATA\Microsoft\Edge\User Data"; Engine = "Chromium"; SingleProfile = $false },
+    @{ Name = "Vivaldi"; Path = "$env:LOCALAPPDATA\Vivaldi\User Data"; Engine = "Chromium"; SingleProfile = $false },
+    @{ Name = "Opera"; Path = "$env:APPDATA\Opera Software\Opera Stable"; Engine = "Chromium"; SingleProfile = $true },
+    @{ Name = "Opera GX"; Path = "$env:APPDATA\Opera Software\Opera GX Stable"; Engine = "Chromium"; SingleProfile = $true },
+    @{ Name = "Firefox"; Path = "$env:APPDATA\Mozilla\Firefox"; Engine = "Gecko"; SingleProfile = $false },
+    @{ Name = "LibreWolf"; Path = "$env:APPDATA\LibreWolf"; Engine = "Gecko"; SingleProfile = $false },
+    @{ Name = "Floorp"; Path = "$env:APPDATA\Floorp"; Engine = "Gecko"; SingleProfile = $false },
+    @{ Name = "Zen"; Path = "$env:APPDATA\zen"; Engine = "Gecko"; SingleProfile = $false }
 )
 foreach ($b in $browserRoots) {
     if (Test-Path -LiteralPath $b.Path) {
         [void]$sb5.AppendLine("[$($b.Name)] -> $($b.Path)")
-        if ($b.Name -eq "Firefox") {
+        if ($b.Engine -eq "Gecko") {
             $profDir = Join-Path $b.Path "Profiles"
             if (Test-Path -LiteralPath $profDir) {
                 Get-ChildItem -LiteralPath $profDir -Directory -ErrorAction SilentlyContinue | ForEach-Object {
@@ -566,86 +570,30 @@ foreach ($rk in @(
 [void]$sb6.AppendLine("--- Active Power Plan Summary ---")
 [void]$sb6.AppendLine((powercfg /q SCHEME_CURRENT 2>$null | Select-String -Pattern 'Power Scheme|Subgroup GUID|Power Setting GUID|Current AC|Current DC' | ForEach-Object { $_.Line } | Out-String))
 
-# 6.2 Windows Terminal
-$wtPaths = @(
-    "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json",
-    "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState\settings.json",
-    "$env:LOCALAPPDATA\Microsoft\Windows Terminal\settings.json"
-)
-foreach ($wtp in $wtPaths) {
-    if (Test-Path -LiteralPath $wtp) {
-        [void]$sb6.Append((Write-SectionHeader "WINDOWS TERMINAL SETTINGS ($wtp)"))
-        (Get-RedactedLines -Path $wtp -SecretRegex $secretPattern) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-    }
-}
+# 6.2 Rule-Based Catalog & User-Defined App Rules (30+ App Families + customAppConfigRules)
+$handledAppDirs = New-Object System.Collections.Generic.List[string]
+$catalogRules = Get-AppConfigCatalog -Config $config
 
-# 6.3 Starship & WSL Config
-foreach ($cfgItem in @(
-    @{ Title = "STARSHIP PROMPT CONFIG"; Path = "$env:USERPROFILE\.config\starship.toml" },
-    @{ Title = "WSL GLOBAL CONFIG (.wslconfig)"; Path = "$env:USERPROFILE\.wslconfig" }
-)) {
-    if (Test-Path -LiteralPath $cfgItem.Path) {
-        [void]$sb6.Append((Write-SectionHeader $cfgItem.Title))
-        (Get-RedactedLines -Path $cfgItem.Path -SecretRegex $secretPattern) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-    }
-}
+foreach ($rule in $catalogRules) {
+    $resolved = Resolve-AppRuleFiles -Rule $rule -Config $config
+    foreach ($mr in $resolved.MatchedRoots) { $handledAppDirs.Add($mr) }
+    if ($resolved.Files.Count -eq 0) { continue }
 
-# 6.4 PowerShell Profiles
-$psProfiles = @(
-    @{ Label = "Windows PowerShell 5.1 Profile"; Path = "$env:USERPROFILE\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1" },
-    @{ Label = "PowerShell 7+ Profile"; Path = "$env:USERPROFILE\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" }
-)
-foreach ($psp in $psProfiles) {
-    if (Test-Path -LiteralPath $psp.Path) {
-        [void]$sb6.Append((Write-SectionHeader "$($psp.Label) ($($psp.Path))"))
-        (Get-RedactedLines -Path $psp.Path -SecretRegex $secretPattern) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-    }
-}
-
-# 6.5 RTSS & MSI Afterburner
-foreach ($perfDir in @(
-    @{ Label = "RIVATUNER STATISTICS SERVER (RTSS) PROFILES"; Path = "${env:ProgramFiles(x86)}\RivaTuner Statistics Server\Profiles" },
-    @{ Label = "MSI AFTERBURNER PROFILES"; Path = "${env:ProgramFiles(x86)}\MSI Afterburner\Profiles" }
-)) {
-    if ($perfDir.Path -and (Test-Path -LiteralPath $perfDir.Path)) {
-        [void]$sb6.Append((Write-SectionHeader $perfDir.Label))
-        Get-ChildItem -LiteralPath $perfDir.Path -File -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
-            [void]$sb6.AppendLine("--- $($_.Name) ---")
-            (Get-Content -LiteralPath $_.FullName -ErrorAction SilentlyContinue) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
+    [void]$sb6.Append((Write-SectionHeader ("$($rule.Name.ToUpper()) [$($rule.Category)]")))
+    foreach ($fItem in $resolved.Files) {
+        [void]$sb6.AppendLine("--- $($fItem.RelPath) ---")
+        $extraSkip = if ($rule.ExcludeLineRegex) { $rule.ExcludeLineRegex } else { '' }
+        $exclSec = if ($rule.ExcludeSectionsRegex) { $rule.ExcludeSectionsRegex } else { '' }
+        (Get-RedactedLines -Path $fItem.FullPath -SecretRegex $secretPattern -ExtraSkipRegex $extraSkip -ExcludeSectionsRegex $exclSec) | ForEach-Object {
+            [void]$sb6.AppendLine("  $_")
         }
     }
 }
 
-# 6.6 Microsoft PowerToys
-$ptRoot = "$env:LOCALAPPDATA\Microsoft\PowerToys"
-if (Test-Path -LiteralPath $ptRoot) {
-    [void]$sb6.Append((Write-SectionHeader "MICROSOFT POWERTOYS CALIBRATED SETTINGS"))
-    $ptFiles = @(
-        "settings.json",
-        "AlwaysOnTop\settings.json",
-        "ColorPicker\settings.json",
-        "CropAndLock\settings.json",
-        "FancyZones\settings.json",
-        "FancyZones\applied-layouts.json",
-        "Keyboard Manager\settings.json",
-        "Keyboard Manager\default.json",
-        "PowerToys Run\settings.json",
-        "TextExtractor\settings.json",
-        "PastePlain\settings.json",
-        "AdvancedPaste\settings.json"
-    )
-    foreach ($rel in $ptFiles) {
-        $fp = Join-Path $ptRoot $rel
-        if (Test-Path -LiteralPath $fp) {
-            [void]$sb6.AppendLine("--- PowerToys: $rel ---")
-            (Get-RedactedLines -Path $fp -SecretRegex $secretPattern) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-        }
-    }
-}
-
-# 6.7 ShareX (ApplicationConfig + HotkeysConfig only; UploadersConfig excluded!)
+# 6.3 ShareX Special Handler (supports PersonalPath.cfg redirection; UploadersConfig excluded!)
 $sxDir = "$env:USERPROFILE\Documents\ShareX"
 if (Test-Path -LiteralPath $sxDir) {
+    $handledAppDirs.Add($sxDir)
     [void]$sb6.Append((Write-SectionHeader "SHAREX CALIBRATED SETTINGS (UPLOADERS/SECRETS EXCLUDED)"))
     $pp = Join-Path $sxDir "PersonalPath.cfg"
     $actualSxDir = $sxDir
@@ -655,6 +603,7 @@ if (Test-Path -LiteralPath $sxDir) {
         $expanded = [Environment]::ExpandEnvironmentVariables($rawPp)
         if (Test-Path -LiteralPath $expanded) {
             $actualSxDir = $expanded
+            $handledAppDirs.Add($actualSxDir)
         } else {
             [void]$sb6.AppendLine("[NOTE] PersonalPath.cfg target does not exist on disk. Export ShareX settings manually (.sxb) from ShareX -> Application settings -> Export/Import.")
         }
@@ -673,36 +622,7 @@ if (Test-Path -LiteralPath $sxDir) {
     }
 }
 
-# 6.8 qBittorrent (settings only, auth/RSS/cookies redacted)
-$qbDir = "$env:APPDATA\qBittorrent"
-if (Test-Path -LiteralPath $qbDir) {
-    [void]$sb6.Append((Write-SectionHeader "QBITTORRENT SETTINGS (AUTH/RSS/PASSWORDS REDACTED)"))
-    foreach ($qf in @("qBittorrent.ini", "categories.json")) {
-        $qfp = Join-Path $qbDir $qf
-        if (Test-Path -LiteralPath $qfp) {
-            [void]$sb6.AppendLine("--- $qf ---")
-            (Get-RedactedLines -Path $qfp -SecretRegex $secretPattern -ExtraSkipRegex '(?i)(Password|Auth|Cookie|RSS|WebUI\\Username|WebUI\\Password|Proxy\\Username|Proxy\\Password|Session)') | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-        }
-    }
-}
-
-# 6.9 OBS Studio (basic.ini & streamEncoder.json ONLY; service.json excluded!)
-$obsProfRoot = "$env:APPDATA\obs-studio\basic\profiles"
-if (Test-Path -LiteralPath $obsProfRoot) {
-    [void]$sb6.Append((Write-SectionHeader "OBS STUDIO PROFILES (STREAM KEYS EXCLUDED)"))
-    Get-ChildItem -LiteralPath $obsProfRoot -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-        [void]$sb6.AppendLine("=== Profile: $($_.Name) ===")
-        foreach ($of in @("basic.ini", "streamEncoder.json")) {
-            $ofp = Join-Path $_.FullName $of
-            if (Test-Path -LiteralPath $ofp) {
-                [void]$sb6.AppendLine("--- $of ---")
-                (Get-RedactedLines -Path $ofp -SecretRegex $secretPattern) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-            }
-        }
-    }
-}
-
-# 6.10 IDM Non-License Settings
+# 6.4 IDM Non-License Registry Settings
 $idmReg = "HKCU:\Software\DownloadManager"
 if (Test-Path $idmReg) {
     [void]$sb6.Append((Write-SectionHeader "INTERNET DOWNLOAD MANAGER (IDM) SETTINGS (LICENSE/EMAIL EXCLUDED)"))
@@ -714,13 +634,15 @@ if (Test-Path $idmReg) {
     }
 }
 
-# 6.11 Editors (VS Code / Cursor / Windsurf)
+# 6.5 Editors (VS Code / VS Code Insiders / Cursor / Windsurf)
 foreach ($ed in @(
     @{ Name = "VS CODE"; Dir = "$env:APPDATA\Code\User" },
+    @{ Name = "VS CODE INSIDERS"; Dir = "$env:APPDATA\Code - Insiders\User" },
     @{ Name = "CURSOR"; Dir = "$env:APPDATA\Cursor\User" },
     @{ Name = "WINDSURF"; Dir = "$env:APPDATA\Windsurf\User" }
 )) {
     if (Test-Path -LiteralPath $ed.Dir) {
+        $handledAppDirs.Add((Split-Path -Parent $ed.Dir))
         [void]$sb6.Append((Write-SectionHeader "$($ed.Name) USER SETTINGS & KEYBINDINGS"))
         foreach ($vf in @("settings.json", "keybindings.json")) {
             $vfp = Join-Path $ed.Dir $vf
@@ -732,38 +654,17 @@ foreach ($ed in @(
     }
 }
 
-# 6.12 Productivity & Audio/Visual Utilities (Everything, Equalizer APO, TranslucentTB, XnViewMP, RPCS3)
-$everythingIni = "$env:APPDATA\Everything\Everything.ini"
-if (Test-Path -LiteralPath $everythingIni) {
-    [void]$sb6.Append((Write-SectionHeader "EVERYTHING SEARCH CONFIG (HISTORY EXCLUDED)"))
-    (Get-RedactedLines -Path $everythingIni -SecretRegex $secretPattern -ExtraSkipRegex '(?i)(search_history|run_history|last_search)') | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-}
-
-$eqApoCfg = "$env:ProgramFiles\EqualizerAPO\config\config.txt"
-if (Test-Path -LiteralPath $eqApoCfg) {
-    [void]$sb6.Append((Write-SectionHeader "EQUALIZER APO CONFIG"))
-    (Get-Content -LiteralPath $eqApoCfg -ErrorAction SilentlyContinue) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-}
-
-$rpcs3Cfg = "$env:ProgramFiles\RPCS3\config\config.yml"
-if (Test-Path -LiteralPath $rpcs3Cfg) {
-    [void]$sb6.Append((Write-SectionHeader "RPCS3 GLOBAL CONFIG (config.yml)"))
-    (Get-RedactedLines -Path $rpcs3Cfg -SecretRegex $secretPattern) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
-}
-
-$xnIni = "$env:APPDATA\XnViewMP\xnview.ini"
-if (Test-Path -LiteralPath $xnIni) {
-    [void]$sb6.Append((Write-SectionHeader "XNVIEWMP CONFIG (RECENT FILES/HISTORY EXCLUDED)"))
-    $lines = Get-Content -LiteralPath $xnIni -ErrorAction SilentlyContinue
-    $skipSection = $false
-    foreach ($line in $lines) {
-        if ($line -match '^\[(.+)\]$') {
-            $sec = $Matches[1]
-            $skipSection = ($sec -match '(?i)^(History|Recent|OpenWith|Cache)')
+# 6.6 Dynamic Safe Auto-Discovery for Any Other User Apps (AppData / .config / extraConfigDirs)
+$autoDiscovered = Get-DynamicDiscoveredAppConfigs -Config $config -AlreadyHandledDirs $handledAppDirs
+if ($autoDiscovered.Count -gt 0) {
+    [void]$sb6.Append((Write-SectionHeader "AUTO-DISCOVERED APP CONFIGS (SAFE, BOUNDED, SECRETS REDACTED - $($autoDiscovered.Count) APPS)"))
+    foreach ($app in $autoDiscovered) {
+        [void]$sb6.AppendLine("=== $($app.AppName) [$($app.SourceLabel)] -> $($app.RootPath) ===")
+        foreach ($fItem in $app.Files) {
+            [void]$sb6.AppendLine("--- $($fItem.RelPath) ---")
+            (Get-RedactedLines -Path $fItem.FullPath -SecretRegex $secretPattern) | ForEach-Object { [void]$sb6.AppendLine("  $_") }
         }
-        if (-not $skipSection -and $line -notmatch '(?i)(Recent|LastDir|History)') {
-            [void]$sb6.AppendLine("  $line")
-        }
+        [void]$sb6.AppendLine("")
     }
 }
 

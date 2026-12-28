@@ -1,4 +1,4 @@
-# Laptop-AutoSnapshot-BKP (`v1.1.0`)
+# Laptop-AutoSnapshot-BKP (`v1.2.0`)
 
 A **dynamic, zero-secret Windows 10/11 recovery blueprint & migration toolkit**, paired with a responsive **GitHub Pages showcase & config builder** in [`docs/`](docs/index.html).
 
@@ -166,6 +166,10 @@ Runs text inventory, sanitized config export, optional screenshots, and automati
 - **Windows 10 vs. Windows 11:** Visual captures automatically choose `ms-settings:appsfeatures` (Win 10) or `ms-settings:installed-apps` (Win 11), detect DPI scaling, and calculate taskbar height dynamically.
 - **WSL UTF-16LE null bytes:** `wsl --list --verbose` outputs null bytes (`\0`) on Windows; `Save-Utf8NoBomText` strips `\0` globally so text files stay clean UTF-8.
 - **Stale ShareX `PersonalPath.cfg`:** Detects broken `PersonalPath.cfg` targets without failing and outputs a clear reminder in `calibrated-configs-dump.txt` and `README-SHAREX.txt`.
+- **Calibrated Settings for *Any* App (3-Layer Rule-Based Engine):**
+  - **Layer 1 (Built-In Catalog — 30+ App Families):** Declarative rules for Terminals (`Windows Terminal`, `WezTerm`, `Alacritty`, `PowerShell 5.1/7+`, `Starship`, `.wslconfig`), Editors (`VS Code`, `VS Code Insiders`, `Cursor`, `Windsurf`, `Neovim`, `Zed`, `Sublime Text`, `Helix`, `Notepad++`), Productivity (`PowerToys`, `Everything`, `Flow Launcher`, `GlazeWM`, `Komorebi`, `AutoHotkey`, `TranslucentTB`, `FanControl`), Media/Audio/Performance (`OBS`, `ShareX`, `Greenshot`, `Flameshot`, `Equalizer APO`, `RTSS`, `MSI Afterburner`, `mpv`, `VLC`, `XnViewMP`, `RPCS3`), and Downloads (`qBittorrent`, `IDM`).
+  - **Layer 2 (`customAppConfigRules`):** Define your own app rules in `snapshot.local.json` without editing code.
+  - **Layer 3 (Safe Auto-Discovery):** Automatically discovers small (`<= 128 KB`), plain-text config files for *any* other app under `AppData`, `.config`, or `extraConfigDirs` (skipping caches, binaries, and secret filenames) into `restorable-configs\app-configs\_auto-discovered\`.
 - **Execution Policy on fresh Windows machines:** Documented `powershell -NoProfile -ExecutionPolicy Bypass -File ...` commands work cleanly on stock Windows PowerShell 5.1.
 
 ---
@@ -182,7 +186,7 @@ Runs text inventory, sanitized config export, optional screenshots, and automati
 ## Open-Source Verification, Security & Disclaimer
 
 - **Open to Inspect — Read-Only, Zero Telemetry, Zero Hidden Uploads:** Every `.ps1` file in this repo is plain-text PowerShell you can read before running. Snapshot creation is **read-only on your source laptop**—it never deletes, moves, or alters any of your existing files, apps, or settings. Nothing is compiled or obfuscated, nothing phones home, and no passwords, cookies, browser history, stream keys, `.env` contents, or private keys are ever collected.
-- **Versioning:** Follows [Semantic Versioning](https://semver.org/) (`v1.1.0`, tracked in [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md)).
+- **Versioning:** Follows [Semantic Versioning](https://semver.org/) (`v1.2.0`, tracked in [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md)).
 - **Restore Safety:** `Compare-And-Restore.ps1` defaults to `-Mode Audit` (read-only), supports `-DryRun`, asks `[y/N]` before making changes on a new PC, and backs up existing config files to `.bak` first.
 - **Honest Scope:** This toolkit backs up structural inventories, project maps, and sanitized configuration files — **not** personal photos, videos, downloads, databases, or secret credentials. Back up personal files and secrets separately, and always review output before sharing externally.
 - **Security & Privacy Details:** See [`guide/SECURITY-AND-PRIVACY.md`](guide/SECURITY-AND-PRIVACY.md). Generated `snapshots/`, `*.zip`, `*.7z`, `*.sxb`, `*.bak`, and `snapshot.local.json` are excluded in `.gitignore`.

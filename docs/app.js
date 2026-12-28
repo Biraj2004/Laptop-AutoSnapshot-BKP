@@ -222,7 +222,7 @@
     capture: [
       "$ .\\Invoke-Snapshot.ps1 -IncludeVisuals",
       "============================================================",
-      " Laptop-AutoSnapshot-BKP v1.1.0 | Role: Full",
+      " Laptop-AutoSnapshot-BKP v1.2.0 | Role: Full",
       " Machine : WORKSTATION-01 (alex)",
       " Output  : .\\snapshots\\WORKSTATION-01-2026-12-28",
       "============================================================",
@@ -343,7 +343,7 @@
         "",
         "Machine Snapshot",
         "----------------",
-        "  Toolkit      : Laptop-AutoSnapshot-BKP v1.1.0",
+        "  Toolkit      : Laptop-AutoSnapshot-BKP v1.2.0",
         "  Role         : Full",
         "  Computer     : WORKSTATION-01",
         "  Model        : Lenovo ThinkPad X1 Carbon",
@@ -503,11 +503,10 @@
         "├── git/                      (gitconfig.sanitized)",
         "├── windows-tweaks/           (windows-tweaks.json)",
         "├── app-configs/",
-        "│   ├── PowerToys/",
-        "│   ├── OBS-Profiles/",
-        "│   ├── qBittorrent/",
-        "│   ├── RTSS-Profiles/",
-        "│   └── ShareX/               (sanitized JSONs + README-SHAREX.txt)",
+        "│   ├── PowerToys/, Everything/, GlazeWM/, WezTerm/",
+        "│   ├── Neovim/, Zed/, SublimeText/, OBS-Profiles/",
+        "│   ├── qBittorrent/, RTSS-Profiles/, mpv/, ShareX/",
+        "│   └── _auto-discovered/       (any other safe AppData/.config app)",
         "└── browser-bookmarks/        (optional JSON + Tampermonkey reminder)"
       ].join("\n")
     }

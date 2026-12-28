@@ -5,6 +5,16 @@ All notable changes to the **Laptop-AutoSnapshot-BKP** toolkit itself are docume
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-28
+
+### Added & Improved
+- **3-Layer Rule-Based App Config Engine (`scripts/Common-Helpers.ps1`):**
+  - **Layer 1 (30+ Built-In App Rules):** Declarative catalog covering Terminals (`Windows Terminal`, `WezTerm`, `Alacritty`, `PowerShell 5.1/7+`, `Starship`, `.wslconfig`), Editors (`VS Code`, `VS Code Insiders`, `Cursor`, `Windsurf`, `Neovim`, `Zed`, `Sublime Text`, `Helix`, `Notepad++`), Productivity (`PowerToys`, `Everything`, `Flow Launcher`, `GlazeWM`, `Komorebi`, `AutoHotkey`, `TranslucentTB`, `FanControl`), Media/Audio/Gaming (`OBS`, `ShareX`, `Greenshot`, `Flameshot`, `Equalizer APO`, `RTSS`, `MSI Afterburner`, `mpv`, `VLC`, `XnViewMP`, `RPCS3`), and Downloads (`qBittorrent`, `IDM`).
+  - **Layer 2 (`customAppConfigRules` in `snapshot.local.json`):** Users can add custom app rules (probe dirs, globs, line exclusions, size caps) without editing scripts.
+  - **Layer 3 (Safe Bounded Auto-Discovery):** Scans `%APPDATA%`, `%LOCALAPPDATA%`, `~/.config`, and `extraConfigDirs` for small (`<= 128 KB`), plain-text config files of *any* other installed app (excluding caches, binaries, and secret-named files) into `restorable-configs\app-configs\_auto-discovered\`.
+- **Expanded Browser Coverage:** Added support for `Chrome Beta`, `LibreWolf`, `Floorp`, and `Zen` alongside `Brave`, `Chrome`, `Edge`, `Vivaldi`, `Opera`, `Opera GX`, and `Firefox`.
+- **Shared Section & Line Redaction:** Unified `Get-RedactedLines` with `-ExcludeSectionsRegex` and `Test-IsLikelyTextFile` binary/size guards across both text and restorable exports.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added & Improved
