@@ -1,0 +1,23 @@
+{
+  "$schema": "Optional user overrides. Copy this file to 'snapshot.local.json' (gitignored) to customize.",
+  "outputRoot": "snapshots",
+  "folderNameMode": "ComputerAndDate",
+  "includeVisualsByDefault": false,
+  "includeRestorableConfigs": true,
+  "includeBrowserBookmarks": false,
+  "autoDiscoverProjectRoots": true,
+  "extraProjectRoots": [],
+  "extraPortableAppDirs": [],
+  "extraVisualFolders": [],
+  "extraConfigDirs": [],
+  "excludeFolderNames": [
+    "node_modules",
+    ".git",
+    "$RECYCLE.BIN",
+    "System Volume Information",
+    "Windows",
+    "Recovery",
+    "PerfLogs"
+  ],
+  "secretKeyRegex": "(?i)(key|token|secret|pass|pwd|auth|credential|cookie|apikey|api_key|bearer|private|serial|regcode|license)"
+}

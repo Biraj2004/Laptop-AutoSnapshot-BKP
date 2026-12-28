@@ -1,0 +1,28 @@
+# Generated snapshot outputs (NEVER commit your personal machine snapshot to a public repo)
+snapshots/
+output/
+*.zip
+*.7z
+*.sha256
+*.enc
+*.sxb
+*.bak
+
+# Local user overrides (contains your custom folder paths)
+snapshot.local.json
+*.local.json
+
+# Personal manual backups if placed in repo root
+manual-backups/
+restorable-configs/
+text-snapshots/
+visual-screenshots/
+00-INDEX-AND-AI-GUIDE.txt
+01-CHANGELOG-AND-UPDATES.txt
+
+# Logs & temp files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
