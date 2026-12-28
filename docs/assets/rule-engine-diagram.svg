@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" role="img" aria-label="3-Layer Rule-Based App Config Engine Diagram">
+  <rect width="960" height="220" rx="16" fill="#f4f2ec" stroke="#d5d0c3" stroke-width="1.5"/>
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#3f4654"/>
+    </marker>
+  </defs>
+
+  <rect x="24" y="28" width="210" height="164" rx="12" fill="#fdfcf9" stroke="#c7c1b3" stroke-width="1.5"/>
+  <text x="129" y="56" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b6e5b">LAYER 1 · BUILT-IN</text>
+  <text x="129" y="80" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#16191e">30+ App Rules</text>
+  <text x="129" y="106" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">WezTerm, Alacritty, Neovim,</text>
+  <text x="129" y="124" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">Zed, Sublime, PowerToys, OBS,</text>
+  <text x="129" y="142" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">ShareX, GlazeWM, Flow, mpv,</text>
+  <text x="129" y="160" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">VLC, qBittorrent, RTSS &amp; more</text>
+
+  <rect x="266" y="28" width="206" height="164" rx="12" fill="#fdfcf9" stroke="#c7c1b3" stroke-width="1.5"/>
+  <text x="369" y="56" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b6e5b">LAYER 2 · CUSTOM</text>
+  <text x="369" y="80" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#16191e">User Overrides</text>
+  <text x="369" y="106" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#3f4654">snapshot.local.json</text>
+  <text x="369" y="128" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">customAppConfigRules</text>
+  <text x="369" y="146" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">extraConfigDirs</text>
+  <text x="369" y="164" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">extraCliTools &amp; Role</text>
+
+  <rect x="504" y="28" width="206" height="164" rx="12" fill="#fdfcf9" stroke="#c7c1b3" stroke-width="1.5"/>
+  <text x="607" y="56" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b6e5b">LAYER 3 · DYNAMIC</text>
+  <text x="607" y="80" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#16191e">Safe Auto-Discovery</text>
+  <text x="607" y="106" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">Scans AppData &amp; .config</text>
+  <text x="607" y="124" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">Plain-text &lt;= 128 KB only</text>
+  <text x="607" y="142" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">Skips caches &amp; binaries</text>
+  <text x="607" y="160" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">Deduplicates Layers 1 &amp; 2</text>
+
+  <rect x="742" y="42" width="194" height="136" rx="12" fill="#e0f0ea" stroke="#0b6e5b" stroke-width="1.75"/>
+  <text x="839" y="76" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#064a3d">Redacted Output</text>
+  <text x="839" y="100" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#16191e">Get-RedactedLines</text>
+  <text x="839" y="122" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">Strips keys, tokens, URLs</text>
+  <text x="839" y="144" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#064a3d">calibrated-configs-dump.txt</text>
+  <text x="839" y="160" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#064a3d">+ restorable-configs\</text>
+
+  <g stroke="#3f4654" stroke-width="1.75" fill="none" marker-end="url(#arr2)">
+    <path d="M 234 110 L 260 110"/>
+    <path d="M 472 110 L 498 110"/>
+    <path d="M 710 110 L 736 110"/>
+  </g>
+</svg>

@@ -20,10 +20,12 @@ Before asking an AI anything, run the local comparison script in **Audit** (read
 ```
 
 This immediately shows:
-- Missing `winget` packages
+- Missing `winget` / `scoop` / `chocolatey` packages
 - Missing CLI toolchains (`node`, `python`, `rust`, `go`, `git`, `ffmpeg`, etc.)
 - Missing VS Code / Cursor / Windsurf extensions
 - Differences in Windows UI, mouse, keyboard, and Explorer tweaks
+
+*(You can also run `-Mode All -DryRun` or individual modes like `-Mode VSCode`, `-Mode Cursor`, `-Mode Windsurf`, `-Mode Tweaks`, or `-Mode Terminal`.)*
 
 ## Step 3: Paste This Prompt to Your AI Assistant
 

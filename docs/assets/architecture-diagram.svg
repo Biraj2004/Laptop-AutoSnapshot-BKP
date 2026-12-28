@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" role="img" aria-label="Laptop-AutoSnapshot-BKP Architecture Flow">
+  <rect width="960" height="260" rx="16" fill="#f4f2ec" stroke="#d5d0c3" stroke-width="1.5"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#3f4654"/>
+    </marker>
+  </defs>
+
+  <!-- Node 1: Source PC -->
+  <rect x="24" y="74" width="160" height="112" rx="12" fill="#fdfcf9" stroke="#c7c1b3" stroke-width="1.5"/>
+  <text x="104" y="114" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#16191e">Your Windows PC</text>
+  <text x="104" y="136" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#3f4654">Apps, Drives, CLIs</text>
+  <text x="104" y="154" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#0b6e5b" font-weight="600">100% Read-Only</text>
+
+  <!-- Node 2: Orchestrator -->
+  <rect x="224" y="48" width="194" height="164" rx="12" fill="#fdfcf9" stroke="#0b6e5b" stroke-width="1.75"/>
+  <rect x="224" y="48" width="194" height="32" rx="12" fill="#e0f0ea"/>
+  <rect x="224" y="68" width="194" height="12" fill="#e0f0ea"/>
+  <text x="321" y="69" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#064a3d">Invoke-Snapshot.ps1</text>
+  <text x="321" y="106" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#16191e">Role Presets (Full/Dev/Creator)</text>
+  <text x="321" y="128" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#16191e">3-Layer Rule Engine (30+ Apps)</text>
+  <text x="321" y="150" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#16191e">Zero-Secret Redaction</text>
+  <text x="321" y="172" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#16191e">Delta Manifest (+ / ~ / -)</text>
+  <text x="321" y="194" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#565e6d">Uncompressed by default</text>
+
+  <!-- Node 3A/B/C: Outputs -->
+  <rect x="462" y="24" width="212" height="58" rx="10" fill="#fdfcf9" stroke="#c7c1b3" stroke-width="1.5"/>
+  <text x="568" y="49" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#16191e">text-snapshots/</text>
+  <text x="568" y="68" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">7 reports + snapshot-manifest.json</text>
+
+  <rect x="462" y="101" width="212" height="58" rx="10" fill="#fdfcf9" stroke="#c7c1b3" stroke-width="1.5"/>
+  <text x="568" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#16191e">restorable-configs/</text>
+  <text x="568" y="145" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">Editors, Tweaks, App Configs</text>
+
+  <rect x="462" y="178" width="212" height="58" rx="10" fill="#fdfcf9" stroke="#c7c1b3" stroke-width="1.5"/>
+  <text x="568" y="203" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#16191e">visual-screenshots/</text>
+  <text x="568" y="222" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#3f4654">Optional DPI-aware PNGs</text>
+
+  <!-- Node 4: Recovery -->
+  <rect x="716" y="64" width="220" height="132" rx="12" fill="#e0f0ea" stroke="#0b6e5b" stroke-width="1.75"/>
+  <text x="826" y="98" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#064a3d">New Laptop / Recovery</text>
+  <text x="826" y="122" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#16191e">Optional Plain or AES-256 Zip</text>
+  <text x="826" y="144" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#064a3d">Compare-And-Restore.ps1</text>
+  <text x="826" y="166" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#3f4654">+ AI Handoff Guide Prompts</text>
+
+  <!-- Arrows -->
+  <g stroke="#3f4654" stroke-width="1.75" fill="none" marker-end="url(#arr)">
+    <path d="M 184 130 L 218 130"/>
+    <path d="M 418 100 L 456 56"/>
+    <path d="M 418 130 L 456 130"/>
+    <path d="M 418 160 L 456 204"/>
+    <path d="M 674 53 L 710 105"/>
+    <path d="M 674 130 L 710 130"/>
+    <path d="M 674 207 L 710 155"/>
+  </g>
+</svg>

@@ -26,9 +26,11 @@
 
 - **Provided by Default (Automated, `-Role Full`):**
   - Full 7-module system/app/drive/CLI/browser/calibrated-config/project inventory (`text-snapshots\`)
+  - 3-Layer Rule-Based App Engine (`Get-AppConfigCatalog` 30+ app families + `customAppConfigRules` + `Get-DynamicDiscoveredAppConfigs` safe `<= 128 KB` text discovery into `_auto-discovered\`)
+  - 11 browser engines (`Brave`, `Chrome`, `Chrome Beta`, `Edge`, `Vivaldi`, `Opera`, `Opera GX`, `Firefox`, `LibreWolf`, `Floorp`, `Zen`)
   - Optional role presets (`-Role Full | Developer | Creator | Minimal`) to scope modules cleanly
   - Structured `snapshot-manifest.json` + date-time delta changelog (`01-CHANGELOG-AND-UPDATES.txt`)
-  - Sanitized restorable configs (`restorable-configs\`): VS Code/Cursor/Windsurf profiles + extension scripts, Windows Terminal, PowerShell profiles, Starship, `.wslconfig`, sanitized `.gitconfig`, `windows-tweaks.json`, PowerToys/ShareX/OBS/qBittorrent/RTSS configs
+  - Sanitized restorable configs (`restorable-configs\`): VS Code/Cursor/Windsurf profiles + extension scripts, Windows Terminal, PowerShell `ps5`/`ps7`, Starship, `.wslconfig`, sanitized `.gitconfig`, `windows-tweaks.json`, and 3-layer app configs
   - Optional DPI-aware screenshots (`-IncludeVisuals`) & Chromium bookmarks JSON (`-IncludeBookmarks`)
   - New-laptop audit & selective restore (`Compare-And-Restore.ps1` with `-Mode Audit | Winget | VSCode | Cursor | Windsurf | Tweaks | Terminal | All`)
 - **Up to the User (Optional Extras):**

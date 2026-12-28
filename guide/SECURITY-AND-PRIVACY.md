@@ -16,6 +16,7 @@ This toolkit is designed under a **Zero-Secret Snapshot** philosophy. Whether yo
   - Environment variable names matching the secret pattern (`key`, `token`, `secret`, `pass`, `pwd`, `auth`, `credential`, `cookie`, `bearer`, `private`, `serial`, `regcode`, `license`) have their values replaced with `[REDACTED]`.
   - Git remote URLs containing embedded HTTPS credentials (`https://user:token@github.com/...`) have credentials stripped (`https://[REDACTED]@github.com/...`).
 - **Personal Media & Document Dumps:** Pictures, videos, downloads, personal documents, and full repo source trees are never copied.
+- **3-Layer App Engine Guardrails (`Test-IsLikelyTextFile` & `Get-DynamicDiscoveredAppConfigs`):** Auto-discovery skips binary files (null bytes), files larger than `maxConfigFileKB` (`128 KB` default), browser/cache/log directories (`Microsoft`, `Google`, `Cache`, `GPUCache`, `CrashDumps`, `IndexedDB`, etc.), and secret-named files (`secret`, `token`, `auth`, `cred`, `pass`, `key`, `cookie`, `history`, `session`, `login`, `wallet`, `license`, `uploader`, `service.json`, `oauth`, `telemetry`, `state.vscdb`), and passes all text through `Get-RedactedLines`.
 
 ## 2. Repository Hygiene (`.gitignore`)
 
