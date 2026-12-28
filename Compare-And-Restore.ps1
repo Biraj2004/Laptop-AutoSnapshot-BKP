@@ -17,7 +17,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$SnapshotDir,
-    [ValidateSet("Audit", "Winget", "VSCode", "Cursor", "Tweaks", "Terminal")]
+    [ValidateSet("Audit", "Winget", "VSCode", "Cursor", "Windsurf", "Tweaks", "Terminal", "All")]
     [string]$Mode = "Audit",
     [switch]$DryRun
 )
@@ -193,107 +193,111 @@ function Invoke-Audit {
     Write-Host "  - Restore Windows Terminal    : .\Compare-And-Restore.ps1 -SnapshotDir `"$snapRoot`" -Mode Terminal -DryRun"
 }
 
-switch ($Mode) {
-    "Audit" {
-        Invoke-Audit
+function Restore-Winget {
+    param([bool]$Optional = $false)
+    $wgJson = Join-Path $snapRoot "text-snapshots\02-installed-apps\winget-export.json"
+    if (-not (Test-Path -LiteralPath $wgJson)) { if ($Optional) { return }; throw "Missing $wgJson" }
+    if (-not (Test-CommandExists "winget")) { if ($Optional) { Write-Host "Skipping Winget (winget not installed)."; return }; throw "winget is not installed on this machine." }
+    $cmdLine = "winget import -i `"$wgJson`" --ignore-unavailable --accept-package-agreements --accept-source-agreements"
+    if ($DryRun) {
+        Write-Host "[DRY RUN] Would execute: $cmdLine"
+    } elseif (Confirm-Action "Import packages from winget-export.json using winget?") {
+        winget import -i $wgJson --ignore-unavailable --accept-package-agreements --accept-source-agreements
     }
-    "Winget" {
-        $wgJson = Join-Path $snapRoot "text-snapshots\02-installed-apps\winget-export.json"
-        if (-not (Test-Path -LiteralPath $wgJson)) { throw "Missing $wgJson" }
-        if (-not (Test-CommandExists "winget")) { throw "winget is not installed on this machine." }
-        $cmdLine = "winget import -i `"$wgJson`" --ignore-unavailable --accept-package-agreements --accept-source-agreements"
-        if ($DryRun) {
-            Write-Host "[DRY RUN] Would execute: $cmdLine"
-        } elseif (Confirm-Action "Import packages from winget-export.json using winget?") {
-            winget import -i $wgJson --ignore-unavailable --accept-package-agreements --accept-source-agreements
-        }
-    }
-    "VSCode" {
-        $profDir = Join-Path $snapRoot "restorable-configs\vscode-profile"
-        $installPs1 = Join-Path $profDir "Install-vscode-Extensions.ps1"
-        if (-not (Test-Path -LiteralPath $profDir)) { throw "Missing $profDir" }
-        $targetUser = "$env:APPDATA\Code\User"
-        if ($DryRun) {
-            Write-Host "[DRY RUN] Would copy settings.json/keybindings.json/snippets to $targetUser and run $installPs1"
-        } elseif (Confirm-Action "Restore VS Code settings & extensions?") {
-            New-Item -ItemType Directory -Path $targetUser -Force | Out-Null
-            foreach ($f in @("settings.json", "keybindings.json")) {
-                $src = Join-Path $profDir $f
-                $dst = Join-Path $targetUser $f
-                if (Test-Path -LiteralPath $src) {
-                    if (Test-Path -LiteralPath $dst) { Copy-Item -LiteralPath $dst -Destination "$dst.bak" -Force }
-                    Copy-Item -LiteralPath $src -Destination $dst -Force
-                    Write-Host "  Restored $f"
-                }
-            }
-            $snipSrc = Join-Path $profDir "snippets"
-            if (Test-Path -LiteralPath $snipSrc) {
-                $snipDst = Join-Path $targetUser "snippets"
-                New-Item -ItemType Directory -Path $snipDst -Force | Out-Null
-                Copy-Item -Path (Join-Path $snipSrc "*") -Destination $snipDst -Recurse -Force
-                Write-Host "  Restored snippets"
-            }
-            if ((Test-Path -LiteralPath $installPs1) -and (Test-CommandExists "code")) {
-                & $installPs1
+}
+
+function Restore-EditorProfile {
+    param(
+        [string]$Label,
+        [string]$ProfileFolder,
+        [string]$InstallScriptName,
+        [string]$CmdName,
+        [string]$TargetUserDir,
+        [bool]$Optional = $false
+    )
+    $profDir = Join-Path $snapRoot "restorable-configs\$ProfileFolder"
+    $installPs1 = Join-Path $profDir $InstallScriptName
+    if (-not (Test-Path -LiteralPath $profDir)) { if ($Optional) { return }; throw "Missing $profDir" }
+    if ($DryRun) {
+        Write-Host "[DRY RUN] Would copy $Label settings/keybindings/snippets to $TargetUserDir and run $installPs1"
+    } elseif (Confirm-Action "Restore $Label settings & extensions?") {
+        New-Item -ItemType Directory -Path $TargetUserDir -Force | Out-Null
+        foreach ($f in @("settings.json", "keybindings.json")) {
+            $src = Join-Path $profDir $f
+            $dst = Join-Path $TargetUserDir $f
+            if (Test-Path -LiteralPath $src) {
+                if (Test-Path -LiteralPath $dst) { Copy-Item -LiteralPath $dst -Destination "$dst.bak" -Force }
+                Copy-Item -LiteralPath $src -Destination $dst -Force
+                Write-Host "  Restored $Label $f"
             }
         }
-    }
-    "Cursor" {
-        $profDir = Join-Path $snapRoot "restorable-configs\cursor-profile"
-        $installPs1 = Join-Path $profDir "Install-cursor-Extensions.ps1"
-        if (-not (Test-Path -LiteralPath $profDir)) { throw "Missing $profDir" }
-        $targetUser = "$env:APPDATA\Cursor\User"
-        if ($DryRun) {
-            Write-Host "[DRY RUN] Would copy settings.json/keybindings.json/snippets to $targetUser and run $installPs1"
-        } elseif (Confirm-Action "Restore Cursor settings & extensions?") {
-            New-Item -ItemType Directory -Path $targetUser -Force | Out-Null
-            foreach ($f in @("settings.json", "keybindings.json")) {
-                $src = Join-Path $profDir $f
-                $dst = Join-Path $targetUser $f
-                if (Test-Path -LiteralPath $src) {
-                    if (Test-Path -LiteralPath $dst) { Copy-Item -LiteralPath $dst -Destination "$dst.bak" -Force }
-                    Copy-Item -LiteralPath $src -Destination $dst -Force
-                }
-            }
-            if ((Test-Path -LiteralPath $installPs1) -and (Test-CommandExists "cursor")) {
-                & $installPs1
-            }
+        $snipSrc = Join-Path $profDir "snippets"
+        if (Test-Path -LiteralPath $snipSrc) {
+            $snipDst = Join-Path $TargetUserDir "snippets"
+            New-Item -ItemType Directory -Path $snipDst -Force | Out-Null
+            Copy-Item -Path (Join-Path $snipSrc "*") -Destination $snipDst -Recurse -Force
+            Write-Host "  Restored $Label snippets"
+        }
+        if ((Test-Path -LiteralPath $installPs1) -and (Test-CommandExists $CmdName)) {
+            & $installPs1
         }
     }
-    "Tweaks" {
-        $twJson = Join-Path $snapRoot "restorable-configs\windows-tweaks\windows-tweaks.json"
-        if (-not (Test-Path -LiteralPath $twJson)) { throw "Missing $twJson" }
-        $tw = Get-Content -LiteralPath $twJson -Raw | ConvertFrom-Json
+}
+
+function Restore-Tweaks {
+    param([bool]$Optional = $false)
+    $twJson = Join-Path $snapRoot "restorable-configs\windows-tweaks\windows-tweaks.json"
+    if (-not (Test-Path -LiteralPath $twJson)) { if ($Optional) { return }; throw "Missing $twJson" }
+    $tw = Get-Content -LiteralPath $twJson -Raw | ConvertFrom-Json
+    foreach ($item in $tw.registry) {
+        if ($DryRun) {
+            Write-Host "[DRY RUN] Set $($item.path)\$($item.name) = $($item.value)"
+        }
+    }
+    if (-not $DryRun -and (Confirm-Action "Apply $($tw.registry.Count) Windows registry tweaks (Explorer, Theme, Mouse, Keyboard)?")) {
         foreach ($item in $tw.registry) {
-            if ($DryRun) {
-                Write-Host "[DRY RUN] Set $($item.path)\$($item.name) = $($item.value)"
+            if (-not (Test-Path $item.path)) {
+                New-Item -Path $item.path -Force | Out-Null
             }
+            Set-ItemProperty -Path $item.path -Name $item.name -Value $item.value
+            Write-Host "  Applied $($item.name) = $($item.value)"
         }
-        if (-not $DryRun -and (Confirm-Action "Apply $($tw.registry.Count) Windows registry tweaks (Explorer, Theme, Mouse, Keyboard)?")) {
-            foreach ($item in $tw.registry) {
-                if (-not (Test-Path $item.path)) {
-                    New-Item -Path $item.path -Force | Out-Null
-                }
-                Set-ItemProperty -Path $item.path -Name $item.name -Value $item.value
-                Write-Host "  Applied $($item.name) = $($item.value)"
-            }
-            Write-Host "Done! Restart Explorer or sign out/in for all UI changes to take effect."
-        }
+        Write-Host "Done! Restart Explorer or sign out/in for all UI changes to take effect."
     }
-    "Terminal" {
-        $wtSrc = Join-Path $snapRoot "restorable-configs\windows-terminal\settings.json"
-        if (-not (Test-Path -LiteralPath $wtSrc)) { throw "Missing $wtSrc" }
-        $wtDest = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
-        if ($DryRun) {
-            Write-Host "[DRY RUN] Would copy $wtSrc -> $wtDest (backing up existing file as .bak)"
-        } elseif (Confirm-Action "Restore Windows Terminal settings.json?") {
-            $destDir = Split-Path -Parent $wtDest
-            New-Item -ItemType Directory -Path $destDir -Force | Out-Null
-            if (Test-Path -LiteralPath $wtDest) {
-                Copy-Item -LiteralPath $wtDest -Destination "$wtDest.bak" -Force
-            }
-            Copy-Item -LiteralPath $wtSrc -Destination $wtDest -Force
-            Write-Host "Restored Windows Terminal settings to: $wtDest"
+}
+
+function Restore-Terminal {
+    param([bool]$Optional = $false)
+    $wtSrc = Join-Path $snapRoot "restorable-configs\windows-terminal\settings.json"
+    if (-not (Test-Path -LiteralPath $wtSrc)) { if ($Optional) { return }; throw "Missing $wtSrc" }
+    $wtDest = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+    if ($DryRun) {
+        Write-Host "[DRY RUN] Would copy $wtSrc -> $wtDest (backing up existing file as .bak)"
+    } elseif (Confirm-Action "Restore Windows Terminal settings.json?") {
+        $destDir = Split-Path -Parent $wtDest
+        New-Item -ItemType Directory -Path $destDir -Force | Out-Null
+        if (Test-Path -LiteralPath $wtDest) {
+            Copy-Item -LiteralPath $wtDest -Destination "$wtDest.bak" -Force
         }
+        Copy-Item -LiteralPath $wtSrc -Destination $wtDest -Force
+        Write-Host "Restored Windows Terminal settings to: $wtDest"
+    }
+}
+
+switch ($Mode) {
+    "Audit"    { Invoke-Audit }
+    "Winget"   { Restore-Winget }
+    "VSCode"   { Restore-EditorProfile -Label "VS Code"  -ProfileFolder "vscode-profile"   -InstallScriptName "Install-vscode-Extensions.ps1"   -CmdName "code"     -TargetUserDir "$env:APPDATA\Code\User" }
+    "Cursor"   { Restore-EditorProfile -Label "Cursor"   -ProfileFolder "cursor-profile"   -InstallScriptName "Install-cursor-Extensions.ps1"   -CmdName "cursor"   -TargetUserDir "$env:APPDATA\Cursor\User" }
+    "Windsurf" { Restore-EditorProfile -Label "Windsurf" -ProfileFolder "windsurf-profile" -InstallScriptName "Install-windsurf-Extensions.ps1" -CmdName "windsurf" -TargetUserDir "$env:APPDATA\Windsurf\User" }
+    "Tweaks"   { Restore-Tweaks }
+    "Terminal" { Restore-Terminal }
+    "All" {
+        Restore-Winget -Optional $true
+        Restore-EditorProfile -Label "VS Code"  -ProfileFolder "vscode-profile"   -InstallScriptName "Install-vscode-Extensions.ps1"   -CmdName "code"     -TargetUserDir "$env:APPDATA\Code\User"     -Optional $true
+        Restore-EditorProfile -Label "Cursor"   -ProfileFolder "cursor-profile"   -InstallScriptName "Install-cursor-Extensions.ps1"   -CmdName "cursor"   -TargetUserDir "$env:APPDATA\Cursor\User"   -Optional $true
+        Restore-EditorProfile -Label "Windsurf" -ProfileFolder "windsurf-profile" -InstallScriptName "Install-windsurf-Extensions.ps1" -CmdName "windsurf" -TargetUserDir "$env:APPDATA\Windsurf\User" -Optional $true
+        Restore-Tweaks -Optional $true
+        Restore-Terminal -Optional $true
     }
 }

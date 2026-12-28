@@ -8,8 +8,8 @@
   <meta name="keywords" content="Windows backup, laptop migration, PowerShell snapshot, winget export, zero-secret backup, dotfiles Windows, disaster recovery, system inventory, GitHub Pages">
   <meta name="author" content="Laptop-AutoSnapshot-BKP Contributors">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://biraj2004.github.io/Laptop-AutoSnapshot-BKP/">
 
   <!-- Icons & App Manifest -->
@@ -45,7 +45,7 @@
     "name": "Laptop-AutoSnapshot-BKP",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.0.0",
+    "softwareVersion": "1.1.0",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://biraj2004.github.io/Laptop-AutoSnapshot-BKP/",
     "codeRepository": "https://github.com/Biraj2004/Laptop-AutoSnapshot-BKP",
@@ -55,8 +55,9 @@
 
   <script>
     (function () {
+      /* Light Mode is the default; Dark Mode activates when toggled and saved */
       var saved = localStorage.getItem("las-theme");
-      if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      if (saved === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
       }
     })();
@@ -71,7 +72,7 @@
           <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/><path d="M8 10h8"/></svg>
         </span>
         <span>Laptop-AutoSnapshot-BKP</span>
-        <span class="version-pill">v1.0.0</span>
+        <span class="version-pill">v1.1.0</span>
       </a>
 
       <nav class="nav-desktop" aria-label="Primary navigation">
@@ -388,6 +389,16 @@
         <div class="builder-grid">
           <form class="builder-form" onsubmit="return false;">
             <div class="field">
+              <label for="opt-role">Role Preset (Default = Full Blueprint)</label>
+              <select id="opt-role">
+                <option value="Full">Full Workstation (Default — all 7 modules + restorable configs)</option>
+                <option value="Developer">Developer (apps, CLI toolchains, editors, Git/projects, PATH)</option>
+                <option value="Creator">Creator / Power User (apps, drives/fonts, OBS/ShareX/PowerToys/RTSS)</option>
+                <option value="Minimal">Minimal Audit (hardware, installed apps, project &amp; secret paths only)</option>
+              </select>
+            </div>
+
+            <div class="field">
               <label for="opt-folder-mode">Snapshot Folder Naming</label>
               <select id="opt-folder-mode">
                 <option value="ComputerAndDate">ComputerAndDate (snapshots\MY-PC-2026-12-28)</option>
@@ -429,8 +440,13 @@
             </div>
 
             <div class="field">
-              <label for="opt-portable">Extra Portable App / Screenshot Folders (comma-separated, optional)</label>
+              <label for="opt-portable">Extra Portable App / Visual Folders (comma-separated, optional)</label>
               <input type="text" id="opt-portable" placeholder="e.g. D:\PortableTools, D:\Installers">
+            </div>
+
+            <div class="field">
+              <label for="opt-cli">Extra CLI Tools to Check (comma-separated, optional)</label>
+              <input type="text" id="opt-cli" placeholder="e.g. deno, supabase, flyctl">
             </div>
 
             <div class="field">
@@ -518,11 +534,11 @@
             Snapshot creation is <strong>100% read-only on your laptop</strong>: it never deletes, moves, or modifies any of your existing files, apps, or Windows settings (it only writes new report/config copies into its own output folder). Nothing leaves your computer unless you choose to upload your own archive to your own cloud drive.
           </p>
           <pre class="prompt-pre" id="verify-cmd" style="margin:0;">Select-String -Path .\Invoke-Snapshot.ps1, .\Compare-And-Restore.ps1, .\scripts\*.ps1 -Pattern 'Invoke-WebRequest|Invoke-RestMethod|Login Data|Cookies'</pre>
-          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-secondary" data-copy-target="verify-cmd">Copy Verification Check</button>
-            <a href="../Invoke-Snapshot.ps1">Read Invoke-Snapshot.ps1</a>
-            <a href="../scripts/Update-Text-Snapshots.ps1">Read Update-Text-Snapshots.ps1</a>
-            <a href="../guide/SECURITY-AND-PRIVACY.md">Full Privacy Model</a>
+            <a class="inline-link" href="../Invoke-Snapshot.ps1">Read Invoke-Snapshot.ps1</a>
+            <a class="inline-link" href="../scripts/Update-Text-Snapshots.ps1">Read Update-Text-Snapshots.ps1</a>
+            <a class="inline-link" href="../guide/SECURITY-AND-PRIVACY.md">Full Privacy Model</a>
           </div>
         </div>
 
@@ -627,17 +643,17 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <strong>Laptop-AutoSnapshot-BKP</strong> · <code>v1.0.0</code> · MIT License<br>
-        <span>Built for <a class="ext-link" href="https://learn.microsoft.com/powershell/" target="_blank" rel="noopener noreferrer">PowerShell<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link" href="https://learn.microsoft.com/windows/package-manager/winget/" target="_blank" rel="noopener noreferrer">Winget<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link" href="https://www.7-zip.org/" target="_blank" rel="noopener noreferrer">7-Zip<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link" href="https://scoop.sh/" target="_blank" rel="noopener noreferrer">Scoop<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a> &amp; <a class="ext-link" href="https://chocolatey.org/" target="_blank" rel="noopener noreferrer">Chocolatey<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>.</span>
+        <strong>Laptop-AutoSnapshot-BKP</strong> · <code>v1.1.0</code> · MIT License<br>
+        <span>Built for <a class="ext-link inline-link" href="https://learn.microsoft.com/powershell/" target="_blank" rel="noopener noreferrer">PowerShell<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link inline-link" href="https://learn.microsoft.com/windows/package-manager/winget/" target="_blank" rel="noopener noreferrer">Winget<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link inline-link" href="https://www.7-zip.org/" target="_blank" rel="noopener noreferrer">7-Zip<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link inline-link" href="https://scoop.sh/" target="_blank" rel="noopener noreferrer">Scoop<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a> &amp; <a class="ext-link inline-link" href="https://chocolatey.org/" target="_blank" rel="noopener noreferrer">Chocolatey<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>.</span>
       </div>
       <div class="footer-links">
-        <a class="ext-link" href="https://semver.org/" target="_blank" rel="noopener noreferrer">SemVer<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-        <a class="ext-link" href="https://docs.github.com/pages" target="_blank" rel="noopener noreferrer">GitHub Pages<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-        <a href="https://github.com/Biraj2004/Laptop-AutoSnapshot-BKP" class="ext-link" target="_blank" rel="noopener noreferrer">GitHub Repo<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-        <a href="../README.md">README</a>
-        <a href="../CHANGELOG.md">Toolkit Changelog</a>
-        <a href="../guide/AI-SYSTEM-ARCHITECTURE.md">AI Spec</a>
-        <a href="../guide/SECURITY-AND-PRIVACY.md">Privacy Model</a>
+        <a class="ext-link inline-link" href="https://github.com/Biraj2004/Laptop-AutoSnapshot-BKP" target="_blank" rel="noopener noreferrer">GitHub Repo<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a class="ext-link inline-link" href="https://semver.org/" target="_blank" rel="noopener noreferrer">SemVer<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a class="ext-link inline-link" href="https://docs.github.com/pages" target="_blank" rel="noopener noreferrer">GitHub Pages<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a class="inline-link" href="../README.md">README</a>
+        <a class="inline-link" href="../CHANGELOG.md">Toolkit Changelog</a>
+        <a class="inline-link" href="../guide/AI-SYSTEM-ARCHITECTURE.md">AI Spec</a>
+        <a class="inline-link" href="../guide/SECURITY-AND-PRIVACY.md">Privacy Model</a>
       </div>
     </div>
   </footer>

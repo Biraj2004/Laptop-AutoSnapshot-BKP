@@ -1,4 +1,4 @@
-# AI System Architecture & Execution Spec (`Laptop-AutoSnapshot-BKP` v1.0.0)
+# AI System Architecture & Execution Spec (`Laptop-AutoSnapshot-BKP` v1.1.0)
 
 > **Purpose:** Gives any AI assistant (or developer) the exact rules, pipeline, and edge-case behaviors of `Laptop-AutoSnapshot-BKP`, ensuring consistent, zero-secret, local-only results on any Windows 10/11 device.
 
@@ -24,12 +24,13 @@
 
 ## 2. What Is Provided by Default vs. User Extras
 
-- **Provided by Default (Automated):**
+- **Provided by Default (Automated, `-Role Full`):**
   - Full 7-module system/app/drive/CLI/browser/calibrated-config/project inventory (`text-snapshots\`)
+  - Optional role presets (`-Role Full | Developer | Creator | Minimal`) to scope modules cleanly
   - Structured `snapshot-manifest.json` + date-time delta changelog (`01-CHANGELOG-AND-UPDATES.txt`)
   - Sanitized restorable configs (`restorable-configs\`): VS Code/Cursor/Windsurf profiles + extension scripts, Windows Terminal, PowerShell profiles, Starship, `.wslconfig`, sanitized `.gitconfig`, `windows-tweaks.json`, PowerToys/ShareX/OBS/qBittorrent/RTSS configs
   - Optional DPI-aware screenshots (`-IncludeVisuals`) & Chromium bookmarks JSON (`-IncludeBookmarks`)
-  - New-laptop audit & selective restore (`Compare-And-Restore.ps1`)
+  - New-laptop audit & selective restore (`Compare-And-Restore.ps1` with `-Mode Audit | Winget | VSCode | Cursor | Windsurf | Tweaks | Terminal | All`)
 - **Up to the User (Optional Extras):**
   - Adding custom folders via gitignored `snapshot.local.json`
   - Manually exporting Tampermonkey userscripts `.zip`, ShareX `.sxb`, or separate backups of personal installers, vaults, `.ssh` keys, or `rclone.conf` before encrypting

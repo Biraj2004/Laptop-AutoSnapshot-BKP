@@ -222,7 +222,7 @@
     capture: [
       "$ .\\Invoke-Snapshot.ps1 -IncludeVisuals",
       "============================================================",
-      " Laptop-AutoSnapshot-BKP v1.0.0 | Dynamic Zero-Secret Snapshot",
+      " Laptop-AutoSnapshot-BKP v1.1.0 | Role: Full",
       " Machine : WORKSTATION-01 (alex)",
       " Output  : .\\snapshots\\WORKSTATION-01-2026-12-28",
       "============================================================",
@@ -343,7 +343,8 @@
         "",
         "Machine Snapshot",
         "----------------",
-        "  Toolkit      : Laptop-AutoSnapshot-BKP v1.0.0",
+        "  Toolkit      : Laptop-AutoSnapshot-BKP v1.1.0",
+        "  Role         : Full",
         "  Computer     : WORKSTATION-01",
         "  Model        : Lenovo ThinkPad X1 Carbon",
         "  OS           : Microsoft Windows 11 Pro (Build 26100)",
@@ -537,6 +538,7 @@
   // 5b. Complete Scripts & Options Reference Tabs
   var optionGroups = {
     invoke: [
+      ["-Role <preset>", "Full", "Choose a role preset: Full (all 7 modules), Developer, Creator, or Minimal."],
       ["-OutDir \"<path>\"", "snapshots\\<PC>-<Date>", "Save the snapshot into a specific folder path of your choice."],
       ["-ConfigPath \"<file>\"", "snapshot.local.json", "Load a custom JSON configuration file for project roots or exclusions."],
       ["-IncludeVisuals", "Off", "Briefly minimize windows and capture DPI-aware PNGs of desktop, drives, and Settings."],
@@ -550,9 +552,10 @@
       ["-SnapshotDir \"<path>\"", "Required", "Path to the extracted snapshot folder from your old Windows laptop."],
       ["-Mode Audit", "Audit", "Read-only check: lists missing Winget packages, CLI tools, editor extensions, and tweaked settings."],
       ["-Mode Winget", "—", "Installs missing packages from winget-export.json using Microsoft Winget."],
-      ["-Mode VSCode / Cursor", "—", "Restores settings.json, keybindings.json, snippets\\ (backs up existing files to .bak) and installs missing extensions."],
+      ["-Mode VSCode / Cursor / Windsurf", "—", "Restores settings.json, keybindings.json, snippets\\ (backs up existing files to .bak) and installs missing extensions."],
       ["-Mode Tweaks", "—", "Applies Theme, Explorer, Mouse, and Keyboard registry values from windows-tweaks.json."],
       ["-Mode Terminal", "—", "Restores Windows Terminal settings.json cleanly with a .bak backup of any existing config."],
+      ["-Mode All", "—", "Runs Winget, available editor profiles, Tweaks, and Terminal sequentially with [y/N] confirmation."],
       ["-DryRun", "Off", "Preview exact commands, copies, and registry changes before applying anything."]
     ],
     utils: [
@@ -623,7 +626,8 @@
   lockOptionsHeight();
   renderOptionGroup("invoke");
 
-  // 6. Interactive Personalizer (Command + snapshot.local.json)
+  // 6. Interactive Personalizer (Role + Command + snapshot.local.json)
+  var elRole = document.getElementById("opt-role");
   var elFolderMode = document.getElementById("opt-folder-mode");
   var elOutDir = document.getElementById("opt-outdir");
   var elArchive = document.getElementById("opt-archive");
@@ -631,6 +635,7 @@
   var elBookmarks = document.getElementById("opt-bookmarks");
   var elProjects = document.getElementById("opt-projects");
   var elPortable = document.getElementById("opt-portable");
+  var elCli = document.getElementById("opt-cli");
   var elNotes = document.getElementById("opt-notes");
   var elCmdOut = document.getElementById("builder-cmd-out");
   var elJsonOut = document.getElementById("builder-json-out");
@@ -642,6 +647,10 @@
 
   function updateBuilder() {
     var cmdParts = ["powershell -NoProfile -ExecutionPolicy Bypass -File .\\Invoke-Snapshot.ps1"];
+    var roleVal = elRole ? elRole.value : "Full";
+    if (roleVal && roleVal !== "Full") {
+      cmdParts.push("-Role " + roleVal);
+    }
     var outDirVal = elOutDir ? elOutDir.value.trim() : "";
     if (outDirVal) {
       cmdParts.push('-OutDir "' + outDirVal + '"');
@@ -665,17 +674,20 @@
 
     var extraProj = parseCsvPaths(elProjects ? elProjects.value : "");
     var extraPort = parseCsvPaths(elPortable ? elPortable.value : "");
+    var extraCli = parseCsvPaths(elCli ? elCli.value : "");
     var cfgObj = {
+      role: roleVal,
       outputRoot: "snapshots",
       folderNameMode: elFolderMode ? elFolderMode.value : "ComputerAndDate",
       includeVisualsByDefault: Boolean(elVisuals && elVisuals.checked),
-      includeRestorableConfigs: true,
+      includeRestorableConfigs: roleVal !== "Minimal",
       includeBrowserBookmarks: Boolean(elBookmarks && elBookmarks.checked),
       autoDiscoverProjectRoots: true,
       extraProjectRoots: extraProj,
       extraPortableAppDirs: extraPort,
       extraVisualFolders: extraProj.concat(extraPort),
-      extraConfigDirs: []
+      extraConfigDirs: [],
+      extraCliTools: extraCli
     };
 
     if (elJsonOut) {
@@ -683,7 +695,7 @@
     }
   }
 
-  [elFolderMode, elOutDir, elArchive, elVisuals, elBookmarks, elProjects, elPortable, elNotes].forEach(function (el) {
+  [elRole, elFolderMode, elOutDir, elArchive, elVisuals, elBookmarks, elProjects, elPortable, elCli, elNotes].forEach(function (el) {
     if (el) {
       el.addEventListener("input", updateBuilder);
       el.addEventListener("change", updateBuilder);

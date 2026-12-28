@@ -5,6 +5,15 @@ All notable changes to the **Laptop-AutoSnapshot-BKP** toolkit itself are docume
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-28
+
+### Added & Improved
+- **Role-Based Snapshot Presets (`-Role Full | Developer | Creator | Minimal`):** Run via `Invoke-Snapshot.ps1` or set `"role"` in `snapshot.local.json` so users can capture exactly what fits their workflow.
+- **Custom CLI Tool List (`extraCliTools`):** Extend CLI path discovery via `snapshot.local.json` with zero script edits.
+- **Expanded Restore Modes:** `Compare-And-Restore.ps1` now supports `-Mode Windsurf` and `-Mode All` via a unified `Restore-EditorProfile` helper.
+- **Zero-Hardcoding Cleanup:** `Update-Text-Snapshots.ps1` now uses `$env:SystemRoot` dynamically when filtering system services instead of assuming `C:\Windows\System32`.
+- **UI/UX Elevation, Contrast & SEO Polish:** Normalized light/dark surface tokens, layered shadows, hover states across links/buttons/cards, favicons/Apple touch/PWA/OG assets, JSON-LD, and role-based Personalizer builder on GitHub Pages.
+
 ## [1.0.0] - 2026-12-28
 
 ### Added

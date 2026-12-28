@@ -1,4 +1,4 @@
-# Laptop-AutoSnapshot-BKP (`v1.0.0`)
+# Laptop-AutoSnapshot-BKP (`v1.1.0`)
 
 A **dynamic, zero-secret Windows 10/11 recovery blueprint & migration toolkit**, paired with a responsive **GitHub Pages showcase & config builder** in [`docs/`](docs/index.html).
 
@@ -53,19 +53,22 @@ flowchart LR
    ```
    By default, your backup is saved inside `snapshots\<YOUR-PC-NAME>-<DATE>\` (automatically named for your device and excluded from Git via `.gitignore`).
 
-2. **Personalize custom folders with `snapshot.local.json` (optional):**
+2. **Personalize by Role & Custom Folders with `snapshot.local.json` (optional):**
    Copy `snapshot.config.example.json` to `snapshot.local.json` (gitignored so your personal paths stay private) or download one from the [`docs/`](docs/index.html) website:
    ```json
    {
+     "role": "Full",
      "folderNameMode": "ComputerAndDate",
      "includeVisualsByDefault": false,
      "includeBrowserBookmarks": false,
      "extraProjectRoots": ["D:\\MyWorkspaces"],
      "extraPortableAppDirs": ["D:\\PortableApps"],
      "extraVisualFolders": ["D:\\MyWorkspaces"],
-     "extraConfigDirs": ["%APPDATA%\\MyCustomApp"]
+     "extraConfigDirs": ["%APPDATA%\\MyCustomApp"],
+     "extraCliTools": ["deno", "supabase"]
    }
    ```
+   - **Role Presets (`-Role`):** `Full` (default — all 7 modules + restorable configs), `Developer` (apps, dev toolchains, browsers/PATH, projects/dotfiles, editor/terminal configs), `Creator` (apps, drives/fonts, browsers/PATH, calibrated OBS/ShareX/PowerToys/RTSS/audio configs), or `Minimal` (hardware/OS, installed apps, project/dotfile map).
    - Want one persistent folder name (`snapshots\<YOUR-PC>\`) instead of dated folders? Set `"folderNameMode": "ComputerOnly"`, or pass `-OutDir "D:\My-Laptop-Snapshot"`.
 
 3. **Add optional manual exports before zipping (if needed):**
@@ -124,6 +127,7 @@ Runs text inventory, sanitized config export, optional screenshots, and automati
 
 | Flag | Default | What It Does |
 | :--- | :--- | :--- |
+| `-Role <preset>` | `Full` | Role preset: `Full`, `Developer`, `Creator`, or `Minimal` |
 | `-OutDir "<path>"` | `snapshots\<PC>-<Date>` | Save output to a custom folder instead of `snapshots\` |
 | `-ConfigPath "<file>"` | `snapshot.local.json` | Load a custom JSON config file |
 | `-IncludeVisuals` | Off | Minimize windows briefly and capture DPI-aware PNG screenshots |
@@ -140,9 +144,10 @@ Runs text inventory, sanitized config export, optional screenshots, and automati
 | `-SnapshotDir "<path>"` | *(Required)* | Path to your extracted snapshot folder on the new laptop |
 | `-Mode Audit` | `Audit` | Read-only diff of Winget apps, CLI tools, editor extensions, and Windows tweaks |
 | `-Mode Winget` | — | Runs `winget import` from `winget-export.json` |
-| `-Mode VSCode` / `Cursor` | — | Restores editor `settings.json`, `keybindings.json`, `snippets\`, and installs missing extensions |
+| `-Mode VSCode` / `Cursor` / `Windsurf` | — | Restores editor `settings.json`, `keybindings.json`, `snippets\`, and installs missing extensions |
 | `-Mode Tweaks` | — | Applies Theme, Explorer, Mouse, and Keyboard registry tweaks from `windows-tweaks.json` |
 | `-Mode Terminal` | — | Restores Windows Terminal `settings.json` (backs up existing file to `.bak` first) |
+| `-Mode All` | — | Runs Winget, available editor profiles, Tweaks, and Terminal sequentially with `[y/N]` prompts |
 | `-DryRun` | Off | Preview changes without modifying anything |
 
 ### 3. Individual Utility Scripts (`scripts\`)
@@ -177,6 +182,7 @@ Runs text inventory, sanitized config export, optional screenshots, and automati
 ## Open-Source Verification, Security & Disclaimer
 
 - **Open to Inspect — Read-Only, Zero Telemetry, Zero Hidden Uploads:** Every `.ps1` file in this repo is plain-text PowerShell you can read before running. Snapshot creation is **read-only on your source laptop**—it never deletes, moves, or alters any of your existing files, apps, or settings. Nothing is compiled or obfuscated, nothing phones home, and no passwords, cookies, browser history, stream keys, `.env` contents, or private keys are ever collected.
+- **Versioning:** Follows [Semantic Versioning](https://semver.org/) (`v1.1.0`, tracked in [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md)).
 - **Restore Safety:** `Compare-And-Restore.ps1` defaults to `-Mode Audit` (read-only), supports `-DryRun`, asks `[y/N]` before making changes on a new PC, and backs up existing config files to `.bak` first.
 - **Honest Scope:** This toolkit backs up structural inventories, project maps, and sanitized configuration files — **not** personal photos, videos, downloads, databases, or secret credentials. Back up personal files and secrets separately, and always review output before sharing externally.
 - **Security & Privacy Details:** See [`guide/SECURITY-AND-PRIVACY.md`](guide/SECURITY-AND-PRIVACY.md). Generated `snapshots/`, `*.zip`, `*.7z`, `*.sxb`, `*.bak`, and `snapshot.local.json` are excluded in `.gitignore`.

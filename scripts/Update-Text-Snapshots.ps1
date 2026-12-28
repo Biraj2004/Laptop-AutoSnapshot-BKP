@@ -9,7 +9,9 @@
 [CmdletBinding()]
 param(
     [string]$OutDir = "",
-    [string]$ConfigPath = ""
+    [string]$ConfigPath = "",
+    [ValidateSet("Full", "Developer", "Creator", "Minimal", "")]
+    [string]$Role = ""
 )
 
 $ErrorActionPreference = "Continue"
@@ -20,6 +22,8 @@ $scriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $My
 
 $repoRoot = Get-RepoRoot -ScriptDir $scriptRoot
 $config = Get-SnapshotConfig -RepoRoot $repoRoot -CustomConfigPath $ConfigPath
+$effectiveRole = if ($Role) { $Role } elseif ($config.role) { $config.role } else { "Full" }
+$caps = Get-RoleCapabilities -Role $effectiveRole
 $secretPattern = $config.secretKeyRegex
 
 if (-not $OutDir) {
@@ -130,8 +134,9 @@ $tasks = Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.Tas
 [void]$sb1.AppendLine(($tasks | Format-Table -AutoSize | Out-String -Width 220))
 
 [void]$sb1.Append((Write-SectionHeader "NON-WINDOWS AUTO-START SERVICES"))
+$sysRootRegex = [regex]::Escape(($env:SystemRoot.TrimEnd('\') + "\System32\"))
 $svcs = Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object {
-    $_.PathName -and $_.PathName -notmatch '(?i)C:\\Windows\\system32\\' -and $_.StartMode -eq 'Auto'
+    $_.PathName -and $_.PathName -notmatch "(?i)$sysRootRegex" -and $_.StartMode -eq 'Auto'
 } | Select-Object Name, DisplayName, State, PathName
 [void]$sb1.AppendLine(($svcs | Format-List | Out-String))
 
@@ -140,6 +145,7 @@ $svcs = Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Obje
 # ==============================================================================
 # 2. INSTALLED APPS & PACKAGE MANAGERS (WINGET / SCOOP / CHOCO)
 # ==============================================================================
+if ($caps.Apps) {
 Write-Host "[2/7] Capturing Installed Apps & Package Manager Exports..."
 $sb2 = [System.Text.StringBuilder]::new()
 [void]$sb2.AppendLine("SNAPSHOT 02: INSTALLED APPLICATIONS, STORE PACKAGES & PACKAGE MANAGERS")
@@ -206,10 +212,14 @@ if (Test-CommandExists "choco") {
 }
 
 [void](Save-SnapshotText "02-installed-apps" "desktop-and-store-apps.txt" $sb2)
+} else {
+    Write-Host "[2/7] Skipped Apps module (Role=$($caps.Role))."
+}
 
 # ==============================================================================
 # 3. DYNAMIC DRIVES, PORTABLE APPS, SHORTCUTS & FONTS
 # ==============================================================================
+if ($caps.DrivesAndShortcuts) {
 Write-Host "[3/7] Capturing Drives, Portable Tools, Shortcuts & Fonts..."
 $sb3a = [System.Text.StringBuilder]::new()
 [void]$sb3a.AppendLine("SNAPSHOT 03A: ALL FIXED DRIVES, PORTABLE APPS & CUSTOM ROOT FOLDERS")
@@ -302,10 +312,14 @@ if (Test-Path -LiteralPath $userFonts) {
     Get-ChildItem -LiteralPath $userFonts -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object { [void]$sb3b.AppendLine("  $($_.Name)") }
 } else { [void]$sb3b.AppendLine("(None in user fonts folder)") }
 [void](Save-SnapshotText "03-drives-and-third-party" "shortcuts-and-fonts.txt" $sb3b)
+} else {
+    Write-Host "[3/7] Skipped Drives & Shortcuts module (Role=$($caps.Role))."
+}
 
 # ==============================================================================
 # 4. DEV TOOLCHAINS, PACKAGES, EDITORS & WSL
 # ==============================================================================
+if ($caps.DevToolchains) {
 Write-Host "[4/7] Capturing Dev Toolchains & Global Packages..."
 $sb4 = [System.Text.StringBuilder]::new()
 [void]$sb4.AppendLine("SNAPSHOT 04: DEVELOPER TOOLCHAINS, GLOBAL PACKAGES, EDITORS & WSL")
@@ -320,6 +334,11 @@ $tools = @(
     'code','cursor','windsurf','ffmpeg','yt-dlp','mpv','rclone','7z',
     'starship','oh-my-posh','xelatex','pdflatex','wrangler','cf'
 )
+if ($config.extraCliTools) {
+    foreach ($ct in $config.extraCliTools) {
+        if ($ct -and ($tools -notcontains $ct)) { $tools += $ct }
+    }
+}
 foreach ($t in $tools) {
     $cmd = Get-Command $t -ErrorAction SilentlyContinue
     if ($cmd) { [void]$sb4.AppendLine(("{0,-14} -> {1}" -f $t, $cmd.Source)) }
@@ -395,10 +414,14 @@ if (Test-CommandExists "wsl") {
     [void]$sb4.AppendLine($wslOut)
 }
 [void](Save-SnapshotText "04-dev-and-toolchains" "languages-packages-vscode-wsl.txt" $sb4)
+} else {
+    Write-Host "[4/7] Skipped Dev Toolchains module (Role=$($caps.Role))."
+}
 
 # ==============================================================================
 # 5. BROWSER EXTENSIONS, DEFAULT BROWSER, PATH & ENV VARS
 # ==============================================================================
+if ($caps.BrowsersAndPath) {
 Write-Host "[5/7] Capturing Browser Extensions, PATH & Environment Variables..."
 $sb5 = [System.Text.StringBuilder]::new()
 [void]$sb5.AppendLine("SNAPSHOT 05: BROWSER EXTENSIONS, DEFAULT APPS, PATH & ENVIRONMENT VARIABLES")
@@ -504,10 +527,14 @@ foreach ($scope in @("User", "Machine")) {
     }
 }
 [void](Save-SnapshotText "05-browsers-and-windows-ui" "browsers-extensions-and-path.txt" $sb5)
+} else {
+    Write-Host "[5/7] Skipped Browsers & PATH module (Role=$($caps.Role))."
+}
 
 # ==============================================================================
 # 6. CALIBRATED APP & WINDOWS SETTINGS (NON-SECRET)
 # ==============================================================================
+if ($caps.CalibratedSettings) {
 Write-Host "[6/7] Extracting Calibrated App & System Settings (Secrets Excluded)..."
 $sb6 = [System.Text.StringBuilder]::new()
 [void]$sb6.AppendLine("SNAPSHOT 06: CALIBRATED APP & WINDOWS SETTINGS (NON-SECRET)")
@@ -741,10 +768,14 @@ if (Test-Path -LiteralPath $xnIni) {
 }
 
 [void](Save-SnapshotText "06-calibrated-app-settings" "calibrated-configs-dump.txt" $sb6)
+} else {
+    Write-Host "[6/7] Skipped Calibrated Settings module (Role=$($caps.Role))."
+}
 
 # ==============================================================================
 # 7. PROJECTS STATUS & CONFIG/SECRETS PATHS MAP
 # ==============================================================================
+if ($caps.ProjectsAndPaths) {
 Write-Host "[7/7] Indexing Discovered Projects & Config Paths (Paths Only)..."
 $sb7a = [System.Text.StringBuilder]::new()
 [void]$sb7a.AppendLine("SNAPSHOT 07A: LOCAL PROJECTS & NON-GIT WORK CHECKLIST")
@@ -838,5 +869,8 @@ foreach ($cfgPath in ($knownCfgPaths | Select-Object -Unique)) {
 }
 
 [void](Save-SnapshotText "07-projects-and-config-map" "config-and-secrets-paths-only.txt" $sb7b)
+} else {
+    Write-Host "[7/7] Skipped Projects & Config Paths module (Role=$($caps.Role))."
+}
 
 Write-Host "Done! Text snapshots generated in: $textDir"

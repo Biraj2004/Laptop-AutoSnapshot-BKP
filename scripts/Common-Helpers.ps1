@@ -19,6 +19,7 @@ function Get-SnapshotConfig {
     )
 
     $defaults = [ordered]@{
+        role                      = "Full"
         outputRoot                = "snapshots"
         folderNameMode            = "ComputerAndDate"
         includeVisualsByDefault   = $false
@@ -29,6 +30,7 @@ function Get-SnapshotConfig {
         extraPortableAppDirs      = @()
         extraVisualFolders        = @()
         extraConfigDirs           = @()
+        extraCliTools             = @()
         excludeFolderNames        = @("node_modules", ".git", "$RECYCLE.BIN", "System Volume Information", "Windows", "Recovery", "PerfLogs")
         secretKeyRegex            = "(?i)(key|token|secret|pass|pwd|auth|credential|cookie|apikey|api_key|bearer|private|serial|regcode|license)"
     }
@@ -58,6 +60,66 @@ function Get-SnapshotConfig {
     }
 
     return [PSCustomObject]$defaults
+}
+
+function Get-RoleCapabilities {
+    param([string]$Role = "Full")
+
+    $norm = if ($Role) { $Role.Trim().ToLower() } else { "full" }
+    switch ($norm) {
+        "developer" {
+            return [PSCustomObject]@{
+                Role               = "Developer"
+                System             = $true
+                Apps               = $true
+                DrivesAndShortcuts = $false
+                DevToolchains      = $true
+                BrowsersAndPath    = $true
+                CalibratedSettings = $false
+                ProjectsAndPaths   = $true
+                RestorableConfigs  = $true
+            }
+        }
+        "creator" {
+            return [PSCustomObject]@{
+                Role               = "Creator"
+                System             = $true
+                Apps               = $true
+                DrivesAndShortcuts = $true
+                DevToolchains      = $false
+                BrowsersAndPath    = $true
+                CalibratedSettings = $true
+                ProjectsAndPaths   = $false
+                RestorableConfigs  = $true
+            }
+        }
+        "minimal" {
+            return [PSCustomObject]@{
+                Role               = "Minimal"
+                System             = $true
+                Apps               = $true
+                DrivesAndShortcuts = $false
+                DevToolchains      = $false
+                BrowsersAndPath    = $false
+                CalibratedSettings = $false
+                ProjectsAndPaths   = $true
+                RestorableConfigs  = $false
+            }
+        }
+        default {
+            return [PSCustomObject]@{
+                Role               = "Full"
+                System             = $true
+                Apps               = $true
+                DrivesAndShortcuts = $true
+                DevToolchains      = $true
+                BrowsersAndPath    = $true
+                CalibratedSettings = $true
+                ProjectsAndPaths   = $true
+                RestorableConfigs  = $true
+            }
+        }
+    }
 }
 
 function Write-SectionHeader {

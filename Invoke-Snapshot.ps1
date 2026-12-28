@@ -13,6 +13,8 @@
 param(
     [string]$OutDir = "",
     [string]$ConfigPath = "",
+    [ValidateSet("Full", "Developer", "Creator", "Minimal", "")]
+    [string]$Role = "",
     [switch]$IncludeVisuals,
     [switch]$SkipRestorable,
     [switch]$IncludeBookmarks,
@@ -31,6 +33,8 @@ $versionFile = Join-Path $repoRoot "VERSION"
 $toolkitVersion = if (Test-Path -LiteralPath $versionFile) { (Get-Content -LiteralPath $versionFile -Raw).Trim() } else { "1.0.0" }
 
 $config = Get-SnapshotConfig -RepoRoot $repoRoot -CustomConfigPath $ConfigPath
+$effectiveRole = if ($Role) { $Role } elseif ($config.role) { $config.role } else { "Full" }
+$caps = Get-RoleCapabilities -Role $effectiveRole
 
 if (-not $OutDir) {
     $dateTag = Get-Date -Format "yyyy-MM-dd"
@@ -73,18 +77,19 @@ if (Test-Path -LiteralPath $prevManifestInOut) {
 }
 
 Write-Host "============================================================"
-Write-Host " Laptop-AutoSnapshot-BKP v$toolkitVersion | Dynamic Zero-Secret Snapshot"
+Write-Host " Laptop-AutoSnapshot-BKP v$toolkitVersion | Role: $($caps.Role)"
 Write-Host " Machine : $env:COMPUTERNAME ($env:USERNAME)"
 Write-Host " Output  : $OutDir"
 Write-Host "============================================================"
 
 # 1. Text snapshots
-$textArgs = @{ OutDir = $OutDir }
+$textArgs = @{ OutDir = $OutDir; Role = $caps.Role }
 if ($ConfigPath) { $textArgs.ConfigPath = $ConfigPath }
 & (Join-Path $scriptsDir "Update-Text-Snapshots.ps1") @textArgs
 
 # 2. Restorable sanitized configs
-if (-not $SkipRestorable -and $config.includeRestorableConfigs) {
+$runRestorable = (-not $SkipRestorable) -and ($config.includeRestorableConfigs -eq $true) -and ($caps.RestorableConfigs -eq $true)
+if ($runRestorable) {
     $restArgs = @{ OutDir = $OutDir }
     if ($ConfigPath) { $restArgs.ConfigPath = $ConfigPath }
     if ($IncludeBookmarks) { $restArgs.IncludeBookmarks = $true }
@@ -115,6 +120,7 @@ LAPTOP RECOVERY SNAPSHOT - MASTER INDEX & AI HANDOFF GUIDE
 Machine Snapshot
 ----------------
   Toolkit      : Laptop-AutoSnapshot-BKP v$toolkitVersion
+  Role         : $($caps.Role)
   Computer     : $env:COMPUTERNAME
   Model        : $modelDesc
   OS           : $osDesc
