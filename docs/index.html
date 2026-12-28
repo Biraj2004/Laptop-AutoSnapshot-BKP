@@ -557,13 +557,57 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="kicker">FUTURE-PROOFING</span>
-            <h2>Copyable AI prompts for 6 months from now or a new PC</h2>
+            <span class="kicker">FUTURE-PROOFING &amp; MASTER PROMPT</span>
+            <h2>One-shot AI prompts for setup, 6-month refresh, or a new PC</h2>
           </div>
           <p class="section-desc">
-            Keep these prompts handy. Your snapshot carries everything an AI needs to update itself or guide a fresh laptop setup.
+            Paste the all-in-one Master Prompt on any Windows PC for dynamic, rule-based personalization, or copy a shorter single-task prompt below.
           </p>
         </div>
+
+        <article class="card master-prompt-card reveal">
+          <div class="master-prompt-head">
+            <h3>Master AI Prompt: Dynamic, Rule-Based (Any Device, Any App)</h3>
+            <span class="pill pill-safe">Recommended</span>
+          </div>
+          <p>Auto-detects First-Time Setup, 6-Month Delta Refresh, or New-Laptop Restore. Scans local drives dynamically, generates <code>snapshot.local.json</code>, applies the 3-layer app rule engine, checks edge cases (ShareX <code>.sxb</code>, Tampermonkey <code>.zip</code>, uncommitted Git repos, <code>.env</code>/<code>.ssh</code> paths), enforces zero secrets, and never zips unless you ask.</p>
+          <div class="prompt-pre prompt-pre-tall" id="prompt-master">You are helping me set up, refresh, or restore my Windows device snapshot using Laptop-AutoSnapshot-BKP.
+Follow these rules strictly, dynamically, and safely for MY current machine—never hardcode another user's paths, usernames, or machine names.
+
+1. CORE SAFETY &amp; NON-DESTRUCTIVE GUARANTEES (MANDATORY)
+- READ-ONLY ON SYSTEM FILES: Never delete, move, rename, or modify any existing Windows files, apps, registries, browser profiles, or personal projects outside the snapshot output folder.
+- ZERO-SECRET POLICY: Never read, print, dump, or copy plaintext passwords, API keys, OAuth tokens, cookies, browser history, crypto wallet seeds/dat files, SSH private keys (id_*, *.pem, *.ppk), or .env values. Only map file paths and existence so I can migrate sensitive files manually.
+- REPO HYGIENE: Keep personal config strictly in snapshot.local.json and outputs in snapshots/ (both gitignored). Never modify tracked template files with personal details.
+- NO AUTO-ZIPPING BY DEFAULT: Leave the snapshot folder uncompressed so I can inspect, add manual files, and encrypt it myself (e.g., 7-Zip AES-256). Only pass -Zip / -Encrypt or run New-SnapshotArchive.ps1 if I explicitly ask.
+
+2. AUTO-DETECT WORKFLOW MODE
+Inspect this workspace automatically:
+- MODE A (FIRST-TIME SETUP): No existing snapshots\&lt;Machine&gt; folder or snapshot.local.json exists yet.
+- MODE B (MANUAL DELTA REFRESH): An existing snapshots\ folder with 01-CHANGELOG-AND-UPDATES.txt exists on this machine.
+- MODE C (NEW-LAPTOP RESTORE): Hostname differs from the snapshot, or I tell you I am migrating to a new Windows PC.
+
+3. DYNAMIC DISCOVERY RULES (MODE A)
+- Detect/ask my Role (Full, Developer, Creator, Minimal) and whether to run optional screenshots (-IncludeVisuals).
+- Scan all fixed drives (C:, D:, E:, etc.) for custom portable app folders, Git vs non-Git project dirs, custom download/work folders, User &amp; System PATH entries, custom env paths (redact secrets), and startup items.
+- Apply the 3-Layer App Rule Engine (Layer 1: 30+ calibrated extractors; Layer 2: Role presets + snapshot.local.json rules; Layer 3: Safe &lt;=128 KB metadata auto-discovery into _auto-discovered\).
+- Generate snapshot.local.json from snapshot.config.example.json using MY discovered paths, then run .\Invoke-Snapshot.ps1.
+
+4. MANUAL DELTA REFRESH RULES (MODE B — MONTHS LATER)
+- Read README.md, snapshot.local.json (if present), and 01-CHANGELOG-AND-UPDATES.txt.
+- Re-scan drives and PATH for new folders, portable tools, non-Git projects, or dirty Git repos.
+- Re-run .\Invoke-Snapshot.ps1 with -Notes "&lt;what changed&gt;" (plus -IncludeVisuals if requested) and verify timestamped + ADDED / ~ UPDATED / - REMOVED entries in 01-CHANGELOG-AND-UPDATES.txt.
+
+5. NEW-LAPTOP RESTORE RULES (MODE C)
+- Run .\Compare-And-Restore.ps1 -SnapshotDir "&lt;path-to-extracted-snapshot&gt;" -Mode Audit first (read-only), read 00-INDEX-AND-AI-GUIDE.txt &amp; text-snapshots\, inspect visual-screenshots\ if present, and produce a prioritized plan for missing apps/CLIs, calibrated configs, Git clones, and secret paths to migrate manually.
+
+6. MANDATORY EDGE-CASE CHECKLIST (ALL MODES)
+- Remind me about built-in manual exporters if installed: ShareX .sxb, Tampermonkey/Violentmonkey .zip, paid/VST/OBS plugins, custom fonts, and keeping auth/wallets in an encrypted vault only.
+- Flag dirty/unpushed/non-Git repos, verify PATH/env/secret paths are mapped cleanly, confirm zero plaintext secrets exist, and wait before zipping/encrypting.</div>
+          <div class="prompt-actions">
+            <button class="btn btn-primary" type="button" data-copy-target="prompt-master">Copy Master AI Prompt</button>
+            <a class="btn btn-secondary ext-link" href="https://github.com/Biraj2004/Laptop-AutoSnapshot-BKP/blob/main/guide/MASTER-AI-PROMPT.md" target="_blank" rel="noopener noreferrer">Read Full Guide (MASTER-AI-PROMPT.md)<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          </div>
+        </article>
 
         <div class="bento-2">
           <article class="card reveal">
@@ -651,6 +695,7 @@
         <a class="ext-link inline-link" href="https://docs.github.com/pages" target="_blank" rel="noopener noreferrer">GitHub Pages<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
         <a class="inline-link" href="../README.md">README</a>
         <a class="inline-link" href="../CHANGELOG.md">Toolkit Changelog</a>
+        <a class="ext-link inline-link" href="https://github.com/Biraj2004/Laptop-AutoSnapshot-BKP/blob/main/guide/MASTER-AI-PROMPT.md" target="_blank" rel="noopener noreferrer">Master AI Prompt<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
         <a class="inline-link" href="../guide/AI-SYSTEM-ARCHITECTURE.md">AI Spec</a>
         <a class="inline-link" href="../guide/SECURITY-AND-PRIVACY.md">Privacy Model</a>
       </div>

@@ -2,6 +2,8 @@
 
 One of the biggest superpowers of this toolkit is that its output is structured for **both humans and AI coding assistants** (Antigravity, Claude, ChatGPT, Copilot, Cursor, etc.).
 
+> **Want the full one-shot rule engine?** Use the **[Master AI Prompt](MASTER-AI-PROMPT.md)** — a dynamic, generic, rule-based prompt that auto-detects First-Time Setup, 6-Month Refresh, or New-Laptop Recovery, builds your personalized `snapshot.local.json`, discovers custom drives/folders/tools, and enforces every security & edge-case rule automatically.
+
 ## Step 1: Extract Your Encrypted Snapshot on the New Laptop
 
 1. Download your encrypted archive from cloud storage and decrypt/extract it (for example, to `C:\Temp\OldLaptopSnapshot` or `D:\OldLaptopSnapshot`).

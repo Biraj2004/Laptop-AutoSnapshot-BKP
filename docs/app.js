@@ -315,10 +315,19 @@
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(text).then(function () {
       if (!btn) return;
-      var orig = btn.textContent;
+      if (!btn.dataset.origText) {
+        btn.dataset.origText = btn.textContent;
+        btn.style.minWidth = Math.ceil(btn.getBoundingClientRect().width) + "px";
+      }
+      if (btn._copyTimer) {
+        clearTimeout(btn._copyTimer);
+      }
       btn.textContent = "Copied";
-      setTimeout(function () {
-        btn.textContent = orig;
+      btn._copyTimer = setTimeout(function () {
+        btn.textContent = btn.dataset.origText || btn.textContent;
+        btn.style.minWidth = "";
+        delete btn.dataset.origText;
+        btn._copyTimer = null;
       }, 1400);
     });
   }
@@ -349,6 +358,10 @@
         "  Model        : Lenovo ThinkPad X1 Carbon",
         "  OS           : Microsoft Windows 11 Pro (Build 26100)",
         "  Generated    : 2026-12-28 13:55:01 +05:30",
+        "",
+        "Master AI Prompt (Setup / Refresh / Restore)",
+        "--------------------------------------------",
+        "  See guide\\MASTER-AI-PROMPT.md for the all-in-one dynamic prompt.",
         "",
         "Prompt to Give an AI on Your New Laptop",
         "-----------------------------------------",

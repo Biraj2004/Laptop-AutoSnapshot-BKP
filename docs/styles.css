@@ -1066,6 +1066,31 @@ h2 {
   white-space: pre-wrap;
 }
 
+.master-prompt-card {
+  margin-bottom: 1.15rem;
+  border-left: 3px solid var(--accent);
+}
+
+.master-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.prompt-pre-tall {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
 /* Verification & Disclaimer Boxes */
 .verify-banner {
   margin-top: 1.25rem;

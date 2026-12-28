@@ -27,6 +27,7 @@
     <a href="#quick-start">Quick Start</a> &nbsp;&middot;&nbsp;
     <a href="#complete-scripts--options-reference">CLI Reference</a> &nbsp;&middot;&nbsp;
     <a href="guide/SECURITY-AND-PRIVACY.md">Privacy Model</a> &nbsp;&middot;&nbsp;
+    <a href="guide/MASTER-AI-PROMPT.md">Master AI Prompt</a> &nbsp;&middot;&nbsp;
     <a href="guide/AI-HANDOFF-GUIDE.md">AI Handoff Guide</a>
   </p>
 
@@ -38,7 +39,7 @@
 
 Explore the responsive showcase website hosted on **GitHub Pages**:
 - **Live URL:** https://biraj2004.github.io/Laptop-AutoSnapshot-BKP/
-- Includes an **interactive Sample Output Explorer**, a **Role-Based Personalizer & `snapshot.local.json` generator**, an **Open-Source Verification guide**, and a **complete CLI & FAQ reference** in [`docs/`](docs/index.html).
+- Includes an **interactive Sample Output Explorer**, a **Role-Based Personalizer & `snapshot.local.json` generator**, a **One-Click Copyable [Master AI Prompt](guide/MASTER-AI-PROMPT.md)**, an **Open-Source Verification guide**, and a **complete CLI & FAQ reference** in [`docs/`](docs/index.html).
 
 ---
 
@@ -110,6 +111,9 @@ People use very different apps. Rather than hardcoding only a handful of program
 ---
 
 ## Quick Start
+
+> **Want an AI assistant to personalize and run everything automatically?**
+> Clone the repo and paste the **[Master AI Prompt](guide/MASTER-AI-PROMPT.md)** into your AI coding assistant (Antigravity, Claude Code, Cursor, Copilot, etc.). It dynamically inspects your drives, builds `snapshot.local.json`, discovers custom apps, reminds you about manual exports (ShareX `.sxb`, Tampermonkey `.zip`), and manages 6-month delta refreshes or new-laptop restores safely.
 
 ### 1. Clone on Your Current Laptop
 
@@ -221,7 +225,7 @@ Copy [`snapshot.config.example.json`](snapshot.config.example.json) to `snapshot
    .\Compare-And-Restore.ps1 -SnapshotDir "D:\OldLaptopSnapshot" -Mode Terminal -DryRun
    .\Compare-And-Restore.ps1 -SnapshotDir "D:\OldLaptopSnapshot" -Mode All -DryRun
    ```
-4. **AI-Assisted Migration:** Follow [`guide/AI-HANDOFF-GUIDE.md`](guide/AI-HANDOFF-GUIDE.md) for prompts covering both **new-laptop restoration** and **6-month re-snapshot updates**.
+4. **AI-Assisted Migration:** Paste the all-in-one **[Master AI Prompt](guide/MASTER-AI-PROMPT.md)** (or use the shorter task-specific prompts in [`guide/AI-HANDOFF-GUIDE.md`](guide/AI-HANDOFF-GUIDE.md)) for **first-time setup**, **6-month re-snapshot updates**, or **new-laptop restoration**.
 
 ---
 
@@ -268,6 +272,7 @@ Copy [`snapshot.config.example.json`](snapshot.config.example.json) to `snapshot
 
 | Document | Purpose |
 | :--- | :--- |
+| [`guide/MASTER-AI-PROMPT.md`](guide/MASTER-AI-PROMPT.md) | **One-shot dynamic, rule-based Master AI Prompt** (Setup, 6-Month Refresh & Restore) |
 | [`guide/AI-HANDOFF-GUIDE.md`](guide/AI-HANDOFF-GUIDE.md) | Step-by-step new-laptop AI prompt & 6-month re-snapshot AI prompt |
 | [`guide/AI-SYSTEM-ARCHITECTURE.md`](guide/AI-SYSTEM-ARCHITECTURE.md) | Exact technical pipeline & rules for AI assistants and contributors |
 | [`guide/SECURITY-AND-PRIVACY.md`](guide/SECURITY-AND-PRIVACY.md) | Strict exclusions, redaction rules, verification command, and disclaimer |

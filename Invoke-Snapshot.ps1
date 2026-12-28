@@ -166,6 +166,12 @@ What Is Intentionally Excluded
   - Secret/dotfile locations are listed as PATHS ONLY in
     07-projects-and-config-map\config-and-secrets-paths-only.txt.
 
+Master AI Prompt (All-In-One: First Setup, 6-Month Refresh & New-Laptop Restore)
+---------------------------------------------------------------------------------
+  For the complete dynamic, rule-based prompt that discovers custom drives,
+  builds snapshot.local.json, checks edge cases, and handles all 3 modes:
+  See guide\MASTER-AI-PROMPT.md in the Laptop-AutoSnapshot-BKP repository.
+
 Prompt to Give an AI on Your New Laptop
 -----------------------------------------
   "Read 00-INDEX-AND-AI-GUIDE.txt, all files in text-snapshots\, and inspect
