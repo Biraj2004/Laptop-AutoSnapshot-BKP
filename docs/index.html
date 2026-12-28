@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Laptop-AutoSnapshot-BKP v1.0.0 — Zero-Secret Windows Recovery Blueprint</title>
+  <meta name="description" content="Dynamic, zero-secret Windows 10/11 snapshot and migration toolkit. Inventory apps, CLI tools, calibrated configs, and automatic delta changelogs without storing passwords or keys.">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("las-theme");
+      if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/><path d="M8 10h8"/></svg>
+        </span>
+        <span>Laptop-AutoSnapshot-BKP</span>
+        <span class="version-pill">v1.0.0</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a href="#diagram">Architecture</a>
+        <a href="#options">Options</a>
+        <a href="#explorer">Output</a>
+        <a href="#personalize">Personalize</a>
+        <a href="#security">Privacy</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="open-quickstart" aria-haspopup="dialog" title="Quick Start Sheet">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+          <span>Quick Start</span>
+        </button>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+          <svg class="icon" id="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button type="button" class="icon-btn menu-btn" id="menu-open" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badge">
+            <span class="hero-dot" aria-hidden="true"></span>
+            <span>Windows 10 &amp; 11 · PowerShell 5.1+ · Local-First</span>
+          </div>
+          <h1>A clean backup blueprint for your Windows laptop, minus the secrets.</h1>
+          <p class="hero-lead">
+            Reinstalling programs on a new laptop is easy. Remembering 40+ CLI tools, browser extensions, calibrated PowerToys, OBS, ShareX, and VS Code settings — plus which folders were never pushed to GitHub — is the hard part.
+          </p>
+          <div class="hero-actions">
+            <a href="#personalize" class="btn btn-primary">Personalize Your Backup</a>
+            <a href="#explorer" class="btn btn-secondary">Inspect Sample Output</a>
+          </div>
+          <div class="hero-meta">
+            <div>
+              <span class="meta-title">Dynamic Discovery</span>
+              <span class="meta-val">All fixed drives &amp; dev folders</span>
+            </div>
+            <div>
+              <span class="meta-title">Unzipped by Default</span>
+              <span class="meta-val">Optional plain or AES-256 zip</span>
+            </div>
+            <div>
+              <span class="meta-title">6-Month Ready</span>
+              <span class="meta-val">Auto delta log (+ / ~ / -)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="terminal-card" aria-label="Interactive workflow preview">
+          <div class="terminal-top">
+            <div class="segmented" role="tablist" aria-label="Workflow steps">
+              <div class="segmented-pill" id="hero-pill" aria-hidden="true"></div>
+              <button class="seg-btn" type="button" role="tab" aria-selected="true" data-preview="capture">1. Capture</button>
+              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-preview="delta">2. Delta Log</button>
+              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-preview="restore">3. New PC</button>
+            </div>
+            <button class="btn btn-code" type="button" id="copy-hero-cmd">Copy</button>
+          </div>
+          <pre class="terminal-body" id="hero-terminal"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="diagram" class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">ARCHITECTURE</span>
+            <h2>How the full backup and restore lifecycle works</h2>
+          </div>
+          <p class="section-desc">
+            Runs locally on your PC, keeps personal snapshots out of Git via <code>.gitignore</code>, and works with or without cloud encryption.
+          </p>
+        </div>
+
+        <div class="diagram-frame reveal">
+          <svg class="arch-svg" viewBox="0 0 920 225" role="img" aria-label="Workflow diagram from Old Windows PC through Invoke-Snapshot.ps1 to Snapshot Outputs, Optional Archive, Cloud Storage, and New Laptop restoration">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="currentColor"/>
+              </marker>
+            </defs>
+
+            <g stroke="var(--hairline-strong)" fill="var(--surface-subtle)" stroke-width="1.25">
+              <rect x="12" y="64" width="150" height="96" rx="12"/>
+              <rect x="206" y="42" width="176" height="140" rx="12"/>
+              <rect x="426" y="16" width="194" height="54" rx="10"/>
+              <rect x="426" y="85" width="194" height="54" rx="10"/>
+              <rect x="426" y="154" width="194" height="54" rx="10"/>
+              <rect x="664" y="64" width="244" height="96" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            </g>
+
+            <g fill="var(--ink)" font-family="var(--font-sans)" font-size="13" font-weight="600">
+              <text x="87" y="102" text-anchor="middle">Your Windows PC</text>
+              <text x="87" y="122" text-anchor="middle" fill="var(--ink-secondary)" font-size="11" font-weight="400">Apps, Drives, Configs</text>
+
+              <text x="294" y="82" text-anchor="middle">Invoke-Snapshot.ps1</text>
+              <text x="294" y="103" text-anchor="middle" fill="var(--ink-secondary)" font-size="11" font-weight="400">Auto-discovers drives</text>
+              <text x="294" y="121" text-anchor="middle" fill="var(--ink-secondary)" font-size="11" font-weight="400">Redacts keys &amp; tokens</text>
+              <text x="294" y="139" text-anchor="middle" fill="var(--ink-secondary)" font-size="11" font-weight="400">Writes delta changelog</text>
+
+              <text x="523" y="41" text-anchor="middle" font-size="12">text-snapshots/</text>
+              <text x="523" y="57" text-anchor="middle" fill="var(--ink-secondary)" font-size="10.5" font-weight="400">7 reports + manifest JSON</text>
+
+              <text x="523" y="110" text-anchor="middle" font-size="12">restorable-configs/</text>
+              <text x="523" y="126" text-anchor="middle" fill="var(--ink-secondary)" font-size="10.5" font-weight="400">Editor, Terminal, Tweaks, Apps</text>
+
+              <text x="523" y="179" text-anchor="middle" font-size="12">visual-screenshots/</text>
+              <text x="523" y="195" text-anchor="middle" fill="var(--ink-secondary)" font-size="10.5" font-weight="400">Optional DPI-aware PNGs</text>
+
+              <text x="786" y="96" text-anchor="middle" fill="var(--accent-ink)">New Laptop / Recovery</text>
+              <text x="786" y="116" text-anchor="middle" fill="var(--ink-secondary)" font-size="11" font-weight="400">Optional plain or AES-256 zip</text>
+              <text x="786" y="134" text-anchor="middle" fill="var(--ink-secondary)" font-size="11" font-weight="400">Compare-And-Restore + AI</text>
+            </g>
+
+            <g stroke="var(--ink-secondary)" stroke-width="1.5" fill="none" color="var(--ink-secondary)" marker-end="url(#arrow)">
+              <path d="M 162 112 L 200 112"/>
+              <path d="M 382 86 L 420 46"/>
+              <path d="M 382 112 L 420 112"/>
+              <path d="M 382 138 L 420 178"/>
+              <path d="M 620 46 L 658 94"/>
+              <path d="M 620 112 L 658 112"/>
+              <path d="M 620 178 L 658 130"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="use-cases" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">USE CASES &amp; EDGE CASES</span>
+            <h2>Built for real setups, not ideal ones</h2>
+          </div>
+          <p class="section-desc">
+            Every PC is messy. Here is how the toolkit handles common real-world edge cases cleanly.
+          </p>
+        </div>
+
+        <div class="bento-3">
+          <article class="card reveal">
+            <div class="card-head">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+              <span>USE CASE 01</span>
+            </div>
+            <h3>New Laptop Migration</h3>
+            <p>
+              Run <code>Compare-And-Restore.ps1 -Mode Audit</code> on your new device to see every missing Winget app, CLI tool, VS Code/Cursor extension, and Windows tweak in seconds.
+            </p>
+            <code class="inline-cmd">.\Compare-And-Restore.ps1 -SnapshotDir &lt;dir&gt; -Mode Audit</code>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-head">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              <span>USE CASE 02</span>
+            </div>
+            <h3>6-Month Manual Checkups</h3>
+            <p>
+              Re-run manually anytime. It compares against your previous <code>snapshot-manifest.json</code> and logs every Added, Updated, or Removed item in <code>01-CHANGELOG-AND-UPDATES.txt</code>.
+            </p>
+            <code class="inline-cmd">.\Invoke-Snapshot.ps1 -Notes "6-month refresh"</code>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-head">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/></svg>
+              <span>USE CASE 03</span>
+            </div>
+            <h3>AI-Assisted Setup</h3>
+            <p>
+              Hand the generated <code>00-INDEX-AND-AI-GUIDE.txt</code> and text/visual folders to any AI assistant to get an exact, prioritized setup checklist for your new PC.
+            </p>
+            <code class="inline-cmd">00-INDEX-AND-AI-GUIDE.txt (ready-to-paste prompts)</code>
+          </article>
+        </div>
+
+        <div class="bento-2" style="margin-top: 1.15rem;">
+          <article class="card reveal">
+            <h3>Edge Cases Handled Automatically</h3>
+            <p>
+              <strong>Single or multiple drives:</strong> Dynamically inspects <code>C:\</code>, <code>D:\</code>, <code>E:\</code>, etc. without hardcoded drive letters.<br>
+              <strong>Non-Winget apps:</strong> Also exports Scoop &amp; Chocolatey packages and logs all Registry desktop apps + portable directories.<br>
+              <strong>Windows 10 &amp; 11:</strong> Switches between <code>ms-settings:appsfeatures</code> and <code>ms-settings:installed-apps</code>, detects DPI scaling, and strips UTF-16 null bytes from <code>wsl --list</code>.
+            </p>
+          </article>
+          <article class="card reveal">
+            <h3>Manual Reminders (Never Silently Lost)</h3>
+            <p>
+              <strong>ShareX &amp; OBS secrets:</strong> ShareX <code>UploadersConfig.json</code> and OBS <code>service.json</code> are skipped; if ShareX uses a stale <code>PersonalPath.cfg</code>, a clear <code>README-SHAREX.txt</code> reminds you to export <code>.sxb</code>.<br>
+              <strong>Tampermonkey &amp; Secrets:</strong> Browser extension storage is not read; <code>README-BOOKMARKS.txt</code> reminds you to export userscripts, while <code>07-projects-and-config-map</code> lists <code>.ssh</code>/<code>.env</code> paths only.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="options" class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">EVERY SCRIPT &amp; OPTION</span>
+            <h2>Complete guide to every command and flag</h2>
+          </div>
+          <p class="section-desc">
+            Switch tabs to see every flag each script supports in plain English, so you can run exactly what you want.
+          </p>
+        </div>
+
+        <div class="options-bar">
+          <div class="segmented-light" role="tablist" aria-label="Script option groups">
+            <div class="segmented-light-pill" id="options-pill" aria-hidden="true"></div>
+            <button class="seg-light-btn" type="button" role="tab" aria-selected="true" data-opt-tab="invoke">Invoke-Snapshot.ps1</button>
+            <button class="seg-light-btn" type="button" role="tab" aria-selected="false" data-opt-tab="restore">Compare-And-Restore.ps1</button>
+            <button class="seg-light-btn" type="button" role="tab" aria-selected="false" data-opt-tab="utils">scripts\ Utilities</button>
+          </div>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Flag / Script</th>
+                <th>Default</th>
+                <th>Plain-English Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="options-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="explorer" class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">OUTPUT EXPLORER</span>
+            <h2>Inspect a sample backup (100% generic example)</h2>
+          </div>
+          <p class="section-desc">
+            Click any item in this fictional <code>WORKSTATION-01-2026-12-28</code> snapshot to preview how files are named and organized.
+          </p>
+        </div>
+
+        <div class="explorer-shell reveal">
+          <div class="explorer-nav" role="tablist" aria-label="Sample snapshot files">
+            <div class="explorer-root">snapshots/WORKSTATION-01-2026-12-28/</div>
+            <button class="tree-btn" type="button" role="tab" aria-selected="true" data-file="index">
+              <span>00-INDEX-AND-AI-GUIDE.txt</span>
+              <span class="tree-meta">Guide</span>
+            </button>
+            <button class="tree-btn" type="button" role="tab" aria-selected="false" data-file="changelog">
+              <span>01-CHANGELOG-AND-UPDATES.txt</span>
+              <span class="tree-meta">Delta</span>
+            </button>
+            <button class="tree-btn" type="button" role="tab" aria-selected="false" data-file="apps">
+              <span>02-installed-apps/</span>
+              <span class="tree-meta">Packages</span>
+            </button>
+            <button class="tree-btn" type="button" role="tab" aria-selected="false" data-file="dev">
+              <span>04-dev-and-toolchains/</span>
+              <span class="tree-meta">CLIs</span>
+            </button>
+            <button class="tree-btn" type="button" role="tab" aria-selected="false" data-file="calibrated">
+              <span>06-calibrated-app-settings/</span>
+              <span class="tree-meta">Redacted</span>
+            </button>
+            <button class="tree-btn" type="button" role="tab" aria-selected="false" data-file="projects">
+              <span>07-projects-and-config-map/</span>
+              <span class="tree-meta">Git + Paths</span>
+            </button>
+            <button class="tree-btn" type="button" role="tab" aria-selected="false" data-file="restorable">
+              <span>restorable-configs/</span>
+              <span class="tree-meta">Ready</span>
+            </button>
+          </div>
+
+          <div class="explorer-pane">
+            <div class="pane-bar">
+              <span id="viewer-filename">00-INDEX-AND-AI-GUIDE.txt</span>
+              <span id="viewer-note">Dynamically generated per device</span>
+            </div>
+            <pre class="pane-pre" id="viewer-code"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="personalize" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">PERSONALIZER</span>
+            <h2>Convert the generic repo into your personalized backup</h2>
+          </div>
+          <p class="section-desc">
+            Pick your folder naming, optional captures, archive preference, and custom folders. Download <code>snapshot.local.json</code> (gitignored) and copy your exact PowerShell command.
+          </p>
+        </div>
+
+        <div class="builder-grid">
+          <form class="builder-form" onsubmit="return false;">
+            <div class="field">
+              <label for="opt-folder-mode">Snapshot Folder Naming</label>
+              <select id="opt-folder-mode">
+                <option value="ComputerAndDate">ComputerAndDate (snapshots\MY-PC-2026-12-28)</option>
+                <option value="ComputerOnly">ComputerOnly (persistent snapshots\MY-PC)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="opt-outdir">Custom Output Folder (optional)</label>
+              <input type="text" id="opt-outdir" placeholder="Leave blank for default, or enter D:\My-Laptop-Snapshot">
+            </div>
+
+            <div class="field">
+              <label for="opt-archive">Archive &amp; Password Preference</label>
+              <select id="opt-archive">
+                <option value="none">Uncompressed folder (default — zip manually whenever ready)</option>
+                <option value="7z-enc">Password-protected AES-256 .7z (-Encrypt, requires 7-Zip)</option>
+                <option value="zip-enc">Password-protected AES-256 .zip (-Zip -Encrypt, requires 7-Zip)</option>
+                <option value="zip">Unencrypted standard .zip (-Zip, built-in Windows)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Optional Captures</span>
+              <label class="check-row">
+                <input type="checkbox" id="opt-visuals">
+                <span>Capture desktop, drives &amp; Settings PNGs (<code>-IncludeVisuals</code>)</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="opt-bookmarks">
+                <span>Include Chromium Bookmarks JSON (URLs only, <code>-IncludeBookmarks</code>)</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="opt-projects">Extra Project Folders (comma-separated, optional)</label>
+              <input type="text" id="opt-projects" placeholder="e.g. D:\ClientWork, E:\Labs">
+              <span class="field-hint">Common workspaces (Projects, Repos, GitHub, PycharmProjects) are auto-discovered.</span>
+            </div>
+
+            <div class="field">
+              <label for="opt-portable">Extra Portable App / Screenshot Folders (comma-separated, optional)</label>
+              <input type="text" id="opt-portable" placeholder="e.g. D:\PortableTools, D:\Installers">
+            </div>
+
+            <div class="field">
+              <label for="opt-notes">Changelog Note for This Run (optional)</label>
+              <input type="text" id="opt-notes" placeholder="e.g. Baseline backup before OS clean install">
+            </div>
+          </form>
+
+          <div class="builder-out">
+            <div class="code-panel">
+              <div class="code-panel-bar">
+                <span>PowerShell Command</span>
+                <div class="code-panel-actions">
+                  <button class="btn btn-code" type="button" id="copy-builder-cmd">Copy</button>
+                </div>
+              </div>
+              <pre id="builder-cmd-out"></pre>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-panel-bar">
+                <span>snapshot.local.json (gitignored)</span>
+                <div class="code-panel-actions">
+                  <button class="btn btn-code" type="button" id="copy-builder-json">Copy</button>
+                  <button class="btn btn-code" type="button" id="download-builder-json">Download</button>
+                </div>
+              </div>
+              <pre id="builder-json-out"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">SECURITY &amp; PRIVACY</span>
+            <h2>Zero-secret rules by design</h2>
+          </div>
+          <p class="section-desc">
+            Every output is safe to read or share with an AI assistant. Secret credentials are never dumped.
+          </p>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Policy</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Apps, CLI Tools &amp; Editor Profiles</strong></td>
+                <td><span class="pill pill-safe">Captured &amp; Sanitized</span></td>
+                <td>Registry apps, Winget/Scoop/Choco exports, 40+ CLI paths, VS Code/Cursor/Windsurf settings &amp; extension installers, Windows Terminal, and PowerShell profiles with token-like keys redacted.</td>
+              </tr>
+              <tr>
+                <td><strong>OBS, ShareX, qBittorrent &amp; IDM</strong></td>
+                <td><span class="pill pill-safe">Captured &amp; Sanitized</span></td>
+                <td>Keeps calibrated encoding, layout, and hotkey settings while stripping passwords/RSS/WebUI auth and skipping OBS <code>service.json</code>, ShareX <code>UploadersConfig.json</code>, and IDM serials/emails.</td>
+              </tr>
+              <tr>
+                <td><strong>SSH Keys, Cloud Creds &amp; <code>.env</code></strong></td>
+                <td><span class="pill pill-path">Paths Only</span></td>
+                <td><code>config-and-secrets-paths-only.txt</code> lists only the <em>locations</em> of <code>.ssh</code>, <code>.aws</code>, <code>.env</code>, and <code>rclone.conf</code> so you remember to migrate them separately.</td>
+              </tr>
+              <tr>
+                <td><strong>Passwords, Cookies &amp; History</strong></td>
+                <td><span class="pill pill-never">Never Touched</span></td>
+                <td>Browser <code>Login Data</code>, <code>Cookies</code>, <code>History</code>, <code>Web Data</code>, private keys, and personal documents/media are never read or copied.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="verify-banner reveal">
+          <h3>Open-Source Verification: Inspect Every Line Yourself</h3>
+          <p>
+            Every script in this project is plain-text PowerShell—no compiled executables, no obfuscation, no telemetry, and no network uploads.
+            Snapshot creation is <strong>100% read-only on your laptop</strong>: it never deletes, moves, or modifies any of your existing files, apps, or Windows settings (it only writes new report/config copies into its own output folder). Nothing leaves your computer unless you choose to upload your own archive to your own cloud drive.
+          </p>
+          <pre class="prompt-pre" id="verify-cmd" style="margin:0;">Select-String -Path .\Invoke-Snapshot.ps1, .\Compare-And-Restore.ps1, .\scripts\*.ps1 -Pattern 'Invoke-WebRequest|Invoke-RestMethod|Login Data|Cookies'</pre>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-secondary" data-copy-target="verify-cmd">Copy Verification Check</button>
+            <a href="../Invoke-Snapshot.ps1">Read Invoke-Snapshot.ps1</a>
+            <a href="../scripts/Update-Text-Snapshots.ps1">Read Update-Text-Snapshots.ps1</a>
+            <a href="../guide/SECURITY-AND-PRIVACY.md">Full Privacy Model</a>
+          </div>
+        </div>
+
+        <div class="disclaimer-box reveal">
+          <h3>Honest Scope &amp; Disclaimer</h3>
+          <p>
+            <strong>Blueprints, not full disk clones:</strong> By default, this toolkit handles local inventories, project status lists, sanitized configs, and delta logs up to the snapshot boundary—not personal media, downloads, databases, or secret credentials. Any extra personal files (like ShareX <code>.sxb</code>, userscripts, installers, or secrets added before encrypting) are completely up to the user. Always review output before sharing externally, and encrypt before cloud upload. Provided <strong>&ldquo;AS IS&rdquo;</strong> without warranty under the <a href="../LICENSE">MIT License</a>.
+          </p>
+          <p>
+            <strong>Suggestions welcome:</strong> Ideas and pull requests for more apps, edge cases, or workflows are always welcome on GitHub. See <a href="../guide/AI-SYSTEM-ARCHITECTURE.md">AI System Architecture</a> for full technical specs.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="future-proofing" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">FUTURE-PROOFING</span>
+            <h2>Copyable AI prompts for 6 months from now or a new PC</h2>
+          </div>
+          <p class="section-desc">
+            Keep these prompts handy. Your snapshot carries everything an AI needs to update itself or guide a fresh laptop setup.
+          </p>
+        </div>
+
+        <div class="bento-2">
+          <article class="card reveal">
+            <h3>Prompt 1: Manual Re-Snapshot 6 Months Later</h3>
+            <p>Ask an AI on your current laptop to refresh your backup and verify what changed.</p>
+            <div class="prompt-pre" id="prompt-resnapshot">Read README.md, snapshot.local.json (if present), and the latest entry in 01-CHANGELOG-AND-UPDATES.txt. Re-run .\Invoke-Snapshot.ps1 (pass -Notes "..." summarizing major changes, and -IncludeVisuals if I want fresh screenshots), check 07-projects-and-config-map\local-projects-and-non-github.txt for any new non-Git or uncommitted repos, remind me to refresh ShareX .sxb / Tampermonkey exports if needed, and verify the new delta changelog entry. Do not create a .zip unless I ask.</div>
+            <div>
+              <button class="btn btn-secondary" type="button" data-copy-target="prompt-resnapshot">Copy Re-Snapshot Prompt</button>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <h3>Prompt 2: Restoring on a New Laptop</h3>
+            <p>Run <code>Compare-And-Restore.ps1 -Mode Audit</code> first, then hand your extracted folder to an AI.</p>
+            <div class="prompt-pre" id="prompt-restore">Read 00-INDEX-AND-AI-GUIDE.txt, all files in text-snapshots\, and inspect visual-screenshots\ (if present) in my extracted snapshot folder. Compare them against this new Windows laptop right now and give me:
+1) Missing desktop apps, portable tools, CLI toolchains, and browser extensions with exact winget/install steps.
+2) Calibrated settings from 06-calibrated-app-settings\calibrated-configs-dump.txt and restorable-configs\ to apply so this laptop feels like my old one.
+3) Git repos to clone plus plain folders, .env files, and secret paths from 07-projects-and-config-map\ to transfer manually.</div>
+            <div>
+              <button class="btn btn-secondary" type="button" data-copy-target="prompt-restore">Copy New-Laptop Prompt</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">FAQ</span>
+            <h2>Common questions, plain answers</h2>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary><span>Does it zip or upload my files automatically?</span><span class="faq-sign" aria-hidden="true">+</span></summary>
+            <div class="faq-body">
+              No. Everything runs locally and leaves an uncompressed folder by default so you can inspect it or add manual files first. Whether to zip—and whether to password-protect it (<code>-Encrypt</code>, <code>-Zip -Encrypt</code>, or your own tool)—is completely up to you.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>Should I add a password before uploading to cloud storage?</span><span class="faq-sign" aria-hidden="true">+</span></summary>
+            <div class="faq-body">
+              Even without passwords or API keys, a snapshot lists your installed apps, folder names, and Wi-Fi SSID names. For cloud storage, encrypting with 7-Zip AES-256 (<code>-Encrypt</code>) or your own encryption tool is recommended, while unencrypted <code>.zip</code> (<code>-Zip</code>) remains available if you prefer.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>Can my personal snapshot ever leak into my public GitHub repo?</span><span class="faq-sign" aria-hidden="true">+</span></summary>
+            <div class="faq-body">
+              <code>.gitignore</code> excludes <code>snapshots/</code>, <code>output/</code>, <code>*.zip</code>, <code>*.7z</code>, <code>*.sha256</code>, <code>*.sxb</code>, <code>snapshot.local.json</code>, and generated snapshot subfolders. Always check <code>git status</code> before pushing changes.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>How are non-Winget apps, ShareX .sxb, and Tampermonkey scripts handled?</span><span class="faq-sign" aria-hidden="true">+</span></summary>
+            <div class="faq-body">
+              Registry desktop apps, Scoop, Chocolatey, and portable directories are all recorded in <code>text-snapshots\</code> so nothing is forgotten. Because browser extension storage and ShareX upload tokens are excluded for safety, generated <code>README-SHAREX.txt</code> and <code>README-BOOKMARKS.txt</code> files remind you to drop those manual exports in before encrypting.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>Does it require installing PowerShell 7 or Node.js?</span><span class="faq-sign" aria-hidden="true">+</span></summary>
+            <div class="faq-body">
+              No. All scripts run on stock Windows PowerShell 5.1 (built into Windows 10 and Windows 11) as well as PowerShell 7+. This showcase website in <code>docs/</code> is pure static HTML, CSS, and JavaScript with zero build step.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Laptop-AutoSnapshot-BKP</strong> · <code>v1.0.0</code> · MIT License<br>
+        <span>Built for <a class="ext-link" href="https://learn.microsoft.com/powershell/" target="_blank" rel="noopener noreferrer">PowerShell<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link" href="https://learn.microsoft.com/windows/package-manager/winget/" target="_blank" rel="noopener noreferrer">Winget<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link" href="https://www.7-zip.org/" target="_blank" rel="noopener noreferrer">7-Zip<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>, <a class="ext-link" href="https://scoop.sh/" target="_blank" rel="noopener noreferrer">Scoop<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a> &amp; <a class="ext-link" href="https://chocolatey.org/" target="_blank" rel="noopener noreferrer">Chocolatey<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>.</span>
+      </div>
+      <div class="footer-links">
+        <a class="ext-link" href="https://semver.org/" target="_blank" rel="noopener noreferrer">SemVer<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a class="ext-link" href="https://docs.github.com/pages" target="_blank" rel="noopener noreferrer">GitHub Pages<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a href="../README.md">README</a>
+        <a href="../CHANGELOG.md">Toolkit Changelog</a>
+        <a href="../guide/AI-SYSTEM-ARCHITECTURE.md">AI Spec</a>
+        <a href="../guide/SECURITY-AND-PRIVACY.md">Privacy Model</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Backdrop for iOS Sheet / Mobile Drawer (with true BG scroll lock) -->
+  <div class="backdrop" id="overlay-backdrop" aria-hidden="true"></div>
+
+  <!-- Quick Start Pop-Up Sheet -->
+  <div class="ios-sheet" id="quickstart-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+    <div class="sheet-head">
+      <h3 id="sheet-title">Quick Start (3 Commands)</h3>
+      <button type="button" class="icon-btn" id="close-quickstart" aria-label="Close Quick Start dialog">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p style="margin-top:0;color:var(--ink-secondary);font-size:0.92rem;">
+      Run on your current Windows 10/11 PC to generate a clean, uncompressed snapshot folder:
+    </p>
+    <pre class="prompt-pre" id="qs-cmd-1">git clone https://github.com/&lt;your-username&gt;/Laptop-AutoSnapshot-BKP.git
+cd Laptop-AutoSnapshot-BKP
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Snapshot.ps1 -IncludeVisuals</pre>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin:0.85rem 0 1.15rem;">
+      <button class="btn btn-primary" type="button" data-copy-target="qs-cmd-1">Copy Setup Commands</button>
+      <a class="btn btn-secondary" href="#personalize" id="qs-jump-personalize">Customize Folders</a>
+    </div>
+    <p style="margin:0;color:var(--ink-secondary);font-size:0.86rem;">
+      <strong>Optional encryption later:</strong> run <code>.\scripts\New-SnapshotArchive.ps1 -SnapshotDir ".\snapshots\&lt;FOLDER&gt;" -Encrypt</code> (or omit <code>-Encrypt</code> for a plain <code>.zip</code>).
+    </p>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden="true">
+    <div class="drawer-handle" aria-hidden="true"></div>
+    <div class="drawer-head">
+      <span class="drawer-title">Navigation</span>
+      <button type="button" class="icon-btn" id="close-drawer" aria-label="Close navigation menu">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <nav class="drawer-links">
+      <a href="#diagram">Architecture Diagram</a>
+      <a href="#use-cases">Use Cases &amp; Edge Cases</a>
+      <a href="#options">Every Script &amp; Option</a>
+      <a href="#explorer">Output Explorer</a>
+      <a href="#personalize">Personalize &amp; Config Builder</a>
+      <a href="#security">Zero-Secret Privacy &amp; Verify</a>
+      <a href="#future-proofing">6-Month AI Prompts</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--hairline);">
+      <button type="button" class="btn btn-primary" id="drawer-quickstart" style="width:100%;">Quick Start Commands</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
