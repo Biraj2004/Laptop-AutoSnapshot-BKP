@@ -567,6 +567,8 @@
   var optPill = document.getElementById("options-pill");
   var optBtns = document.querySelectorAll(".segmented-light .seg-light-btn");
   var optTbody = document.getElementById("options-tbody");
+  var optTableWrap = optTbody ? optTbody.closest(".table-wrap") : null;
+  var currentOptKey = "invoke";
 
   function moveOptPill(btn) {
     if (!optPill || !btn) return;
@@ -575,12 +577,31 @@
     optPill.style.transform = "translate3d(" + (btn.offsetLeft - 3) + "px, " + (btn.offsetTop - 3) + "px, 0)";
   }
 
-  function renderOptionGroup(key) {
+  function buildOptionRowsHtml(key) {
     var rows = optionGroups[key] || optionGroups.invoke;
+    return rows.map(function (r) {
+      return '<tr><td><span class="opt-flag">' + r[0].replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</span></td><td><span class="pill pill-safe">' + r[1].replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</span></td><td>' + r[2].replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</td></tr>';
+    }).join("");
+  }
+
+  function lockOptionsHeight() {
+    if (!optTbody || !optTableWrap) return;
+    optTableWrap.style.minHeight = "";
+    var maxH = 0;
+    Object.keys(optionGroups).forEach(function (k) {
+      optTbody.innerHTML = buildOptionRowsHtml(k);
+      maxH = Math.max(maxH, Math.ceil(optTableWrap.getBoundingClientRect().height));
+    });
+    optTbody.innerHTML = buildOptionRowsHtml(currentOptKey);
+    if (maxH > 0) {
+      optTableWrap.style.minHeight = maxH + "px";
+    }
+  }
+
+  function renderOptionGroup(key) {
+    currentOptKey = key;
     if (optTbody) {
-      optTbody.innerHTML = rows.map(function (r) {
-        return '<tr><td><span class="opt-flag">' + r[0].replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</span></td><td><span class="pill pill-safe">' + r[1].replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</span></td><td>' + r[2].replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</td></tr>';
-      }).join("");
+      optTbody.innerHTML = buildOptionRowsHtml(key);
     }
     optBtns.forEach(function (b) {
       var active = b.getAttribute("data-opt-tab") === key;
@@ -595,9 +616,11 @@
     });
   });
   window.addEventListener("resize", function () {
+    lockOptionsHeight();
     var activeOpt = document.querySelector('.segmented-light .seg-light-btn[aria-selected="true"]');
     if (activeOpt) moveOptPill(activeOpt);
   });
+  lockOptionsHeight();
   renderOptionGroup("invoke");
 
   // 6. Interactive Personalizer (Command + snapshot.local.json)
